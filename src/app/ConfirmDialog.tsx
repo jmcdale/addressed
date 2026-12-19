@@ -25,13 +25,20 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
     if (!dialog.current?.open) dialog.current?.showModal();
   }, []);
 
+  // Tells the parent straight away. The browser's close event comes a moment later, and until then
+  // the parent would ignore a request to open the dialog again.
+  function close() {
+    // Closing, rather than just disappearing, returns focus to where it was.
+    dialog.current?.close();
+    onClose();
+  }
+
   async function confirm() {
     if (status === 'working') return;
     setStatus('working');
     try {
       await onConfirm();
-      // Closing, rather than just disappearing, returns focus to where it was.
-      dialog.current?.close();
+      close();
     } catch {
       setStatus('failed');
     }
@@ -43,6 +50,10 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       className={styles.dialog}
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-text`}
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
       onClose={onClose}
     >
       <h2 id={`${id}-title`}>{title}</h2>
@@ -56,7 +67,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       )}
       <div className={styles.actions}>
         {/* First, so that it gets focus when the dialog opens. */}
-        <Button onClick={() => dialog.current?.close()}>Cancel</Button>
+        <Button onClick={close}>Cancel</Button>
         <Button variant="danger" aria-disabled={status === 'working'} onClick={confirm}>
           {confirmLabel}
         </Button>
