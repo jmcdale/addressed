@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '../app/Button';
 import { describePaper, type Format } from '../core/formats';
 import type { LayoutResult } from '../core/layout';
+import { includedRecipients } from '../core/inclusion';
+import type { Recipient } from '../core/recipient';
 import type { AddressFont } from '../fonts/openFont';
 import { savePdf } from './savePdf';
+import { nobodyId, WhoPrints } from './WhoPrints';
 import styles from './PrintPanel.module.css';
 
 interface PrintPanelProps {
@@ -13,13 +16,21 @@ interface PrintPanelProps {
   format: Format | undefined;
   /** False while the chosen font loads, when the layout still uses the previous one. */
   ready: boolean;
+  mailingList: Recipient[];
+  startId: string | undefined;
+  onReveal: (recipientId: string) => void;
+  onBackToEveryone: () => void;
 }
 
-export function PrintPanel({ layout, font, format, ready }: PrintPanelProps) {
+export function PrintPanel(props: PrintPanelProps) {
+  const { layout, font, format, ready, mailingList, startId, onReveal, onBackToEveryone } = props;
+  const nobody = includedRecipients(mailingList, startId).length === 0;
+  const blocked = !ready || !format || nobody;
+  const downloadButton = useRef<HTMLButtonElement>(null);
   const [status, setStatus] = useState<'idle' | 'working' | 'failed'>('idle');
 
   async function download() {
-    if (!ready || status === 'working' || !layout || !format) return;
+    if (blocked || status === 'working' || !layout) return;
     setStatus('working');
     try {
       await savePdf(layout, font, `addressed-${format.id}.pdf`);
@@ -32,10 +43,21 @@ export function PrintPanel({ layout, font, format, ready }: PrintPanelProps) {
   return (
     <section className={styles.panel} aria-labelledby="print-heading">
       <h2 id="print-heading">Print</h2>
+      <WhoPrints
+        mailingList={mailingList}
+        startId={startId}
+        onReveal={onReveal}
+        onBackToEveryone={() => {
+          onBackToEveryone();
+          // The button that was pressed is about to disappear.
+          downloadButton.current?.focus();
+        }}
+      />
       <Button
+        ref={downloadButton}
         variant="primary"
-        aria-disabled={!ready || status === 'working' || !format}
-        aria-describedby={format ? undefined : 'print-blocked'}
+        aria-disabled={blocked || status === 'working'}
+        aria-describedby={format ? (nobody ? nobodyId : undefined) : 'print-blocked'}
         onClick={download}
       >
         Download PDF

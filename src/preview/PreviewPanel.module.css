@@ -83,3 +83,11 @@
   text-align: center;
   text-wrap: balance;
 }
+
+.notPrinted {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: var(--text-large);
+}

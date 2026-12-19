@@ -7,6 +7,13 @@ export const rememberedMailingList: Section<Recipient[]> = {
   read: (stored) => (Array.isArray(stored) ? readRecipients(stored) : undefined),
 };
 
+/** The id of the recipient to start printing from. */
+export const rememberedStartPoint: Section<string | undefined> = {
+  key: 'startPoint',
+  fallback: undefined,
+  read: (stored) => (typeof stored === 'string' ? stored : undefined),
+};
+
 /** Keeps every recipient that can be read, without the fields or lines that can't. */
 function readRecipients(stored: unknown[]): Recipient[] {
   const usedIds = new Set<string>();
@@ -18,11 +25,13 @@ function readRecipients(stored: unknown[]): Recipient[] {
     let id = text('id');
     if (!id || usedIds.has(id)) id = crypto.randomUUID();
     usedIds.add(id);
+    const skipped = fields.skipped === true;
     if (Array.isArray(fields.lines)) {
-      return { id, lines: fields.lines.filter((line) => typeof line === 'string') };
+      return { id, skipped, lines: fields.lines.filter((line) => typeof line === 'string') };
     }
     return {
       id,
+      skipped,
       name: text('name'),
       address: text('address'),
       address2: text('address2'),

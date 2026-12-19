@@ -2,7 +2,7 @@
 
 Turn a list of addresses into print-ready PDFs of envelopes and labels, right in your browser. Your addresses never leave your device.
 
-In progress: so far it imports a mailing list and prints it on envelopes, in a font, size, alignment and ink color you choose. See the [product brief](docs/brief.md) for what's planned and [future features](docs/future-features.md) for what comes later.
+In progress: so far it imports a mailing list, lets you fix, search and skip recipients or start partway down, and prints it on envelopes, in a font, size, alignment and ink color you choose. See the [product brief](docs/brief.md) for what's planned and [future features](docs/future-features.md) for what comes later.
 
 ## Run it
 

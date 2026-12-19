@@ -9,10 +9,11 @@ import { chosenFormat, rememberedFormat } from '../format/rememberedFormat';
 import { rememberedReturnAddress } from '../format/rememberedReturnAddress';
 import { ReturnAddressPanel } from '../format/ReturnAddressPanel';
 import { ImportAddresses } from '../import/ImportAddresses';
-import { MailingListPanel } from '../mailing-list/MailingListPanel';
-import { rememberedMailingList } from '../mailing-list/rememberedList';
+import { MailingListPanel, type MailingListHandle } from '../mailing-list/MailingListPanel';
+import { rememberedMailingList, rememberedStartPoint } from '../mailing-list/rememberedList';
 import { sampleRecipients } from '../mailing-list/sampleRecipients';
 import { NoPreview } from '../preview/NoPreview';
+import { NotPrinted } from '../preview/NotPrinted';
 import { PreviewPanel } from '../preview/PreviewPanel';
 import { rememberedPreviewRecipient } from '../preview/rememberedRecipient';
 import { PrintPanel } from '../printing/PrintPanel';
@@ -26,13 +27,15 @@ import styles from './App.module.css';
 
 export function App() {
   const [mailingList, setMailingList] = useRemembered(rememberedMailingList);
+  const [startId, setStartId] = useRemembered(rememberedStartPoint);
   const [previewId, setPreviewId] = useRemembered(rememberedPreviewRecipient);
   const [importing, setImporting] = useState(false);
   const [formatChoice, setFormatChoice] = useRemembered(rememberedFormat);
   const [returnAddress, setReturnAddress] = useRemembered(rememberedReturnAddress);
   const savingWorks = useSavingWorks();
   // What was stored may no longer match the list.
-  const selectedId = mailingList.some(({ id }) => id === previewId) ? previewId : mailingList[0]?.id;
+  const selected = mailingList.find(({ id }) => id === previewId) ?? mailingList[0];
+  const selectedId = selected?.id;
   const format = useMemo(() => chosenFormat(formatChoice), [formatChoice]);
   const styleKind: StyleKind = format?.kind ?? 'envelope';
   const [style, setStyle] = useRemembered(rememberedStyles[styleKind]);
@@ -42,17 +45,21 @@ export function App() {
   // The one layout result that the preview and the PDF both draw.
   const result = useMemo(
     () =>
-      font && format && layout({ recipients: mailingList, format, style, font, returnAddress }),
-    [mailingList, format, style, font, returnAddress],
+      font &&
+      format &&
+      layout({ recipients: mailingList, startId, format, style, font, returnAddress }),
+    [mailingList, startId, format, style, font, returnAddress],
   );
 
   const pages = result?.pages ?? [];
   const selectedPage = pages.findIndex((page) => page.recipientIds.some((id) => id === selectedId));
-  const pageIndex = Math.max(selectedPage, 0);
+  const showPage = (index: number) => setPreviewId(pages[index]?.recipientIds[0]);
 
+  const list = useRef<MailingListHandle>(null);
   const main = useRef<HTMLElement>(null);
   function replaceMailingList(recipients: Recipient[]) {
     setMailingList(recipients);
+    setStartId(undefined);
     setPreviewId(recipients[0]?.id);
     // The button that was pressed is about to disappear, so move focus somewhere sensible.
     main.current?.focus();
@@ -89,17 +96,31 @@ export function App() {
         ) : (
           <div className={styles.workspace}>
             <MailingListPanel
+              // A new list starts without the search that was used on the old one.
+              key={mailingList[0]?.id}
+              ref={list}
               mailingList={mailingList}
+              startId={startId}
               selectedId={selectedId}
               onSelect={setPreviewId}
+              onChange={setMailingList}
+              onStartFrom={setStartId}
               onImport={() => setImporting(true)}
             />
-            {result && font ? (
+            {result && selected && selectedPage === -1 ? (
+              <NotPrinted
+                recipient={selected}
+                mailingList={mailingList}
+                startId={startId}
+                layout={result}
+                onPageChange={showPage}
+              />
+            ) : result && font ? (
               <PreviewPanel
                 layout={result}
                 font={font}
-                pageIndex={pageIndex}
-                onPageChange={(index) => setPreviewId(pages[index]?.recipientIds[0])}
+                pageIndex={selectedPage}
+                onPageChange={showPage}
               />
             ) : format ? (
               // Holds the place of the preview until the font has loaded.
@@ -119,6 +140,10 @@ export function App() {
                   font={font}
                   format={format}
                   ready={fontStatus === 'ready'}
+                  mailingList={mailingList}
+                  startId={startId}
+                  onReveal={(id) => list.current?.reveal(id)}
+                  onBackToEveryone={() => setStartId(undefined)}
                 />
               )}
             </div>

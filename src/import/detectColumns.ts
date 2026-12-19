@@ -30,8 +30,7 @@ const knownHeaders: Record<Meaning, string> = {
   city: 'city|town|city town|town city|suburb|locality|city state|city state zip|city state zip code|city st zip|csz',
   state: 'state|st|province|region|state province|state region|state zip|county',
   zip: 'zip|zipcode|zip code|zip 4|postal code|postalcode|postcode|post code|zip postal code|postal',
-  lines:
-    'line|lines|full address|mailing label|address block',
+  lines: 'line|lines|full address|mailing label|address block',
 };
 
 const meanings = new Map(
@@ -50,8 +49,9 @@ function meaningOf(header: string): Meaning | undefined {
     .replace(/\(s\)/g, '')
     .replace(/[^\p{L}\d]+/gu, ' ')
     .trim();
-  if (/^line ?\d+$/.test(words)) return 'lines';
-  return meanings.get(words) ?? meanings.get(words.replace(headerPrefix, ''));
+  const withoutPrefix = words.replace(headerPrefix, '');
+  if (/^line ?\d+$/.test(withoutPrefix)) return 'lines';
+  return meanings.get(words) ?? meanings.get(withoutPrefix);
 }
 
 /** Where a column belongs among the parts of a name. Lower comes first. */

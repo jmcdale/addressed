@@ -1,0 +1,54 @@
+import { Button } from '../app/Button';
+import { includedRecipients, startIndex } from '../core/inclusion';
+import { recipientName, type Recipient } from '../core/recipient';
+import styles from './WhoPrints.module.css';
+
+interface WhoPrintsProps {
+  mailingList: Recipient[];
+  startId: string | undefined;
+  /** Goes to a recipient's row in the list. */
+  onReveal: (recipientId: string) => void;
+  onBackToEveryone: () => void;
+}
+
+/** Says beside the download who will be printed, so that nobody prints part of a list by mistake. */
+export function WhoPrints(props: WhoPrintsProps) {
+  const { mailingList, startId, onReveal, onBackToEveryone } = props;
+  const count = includedRecipients(mailingList, startId).length;
+  const index = startIndex(mailingList, startId);
+  const start = mailingList[index];
+  const hasStart = start !== undefined && start.id === startId;
+
+  return (
+    <div className={styles.who}>
+      {hasStart && (
+        <div className={styles.start}>
+          <p>
+            Starting from{' '}
+            <Button variant="link" className={styles.name} onClick={() => onReveal(start.id)}>
+              {recipientName(start)}
+            </Button>
+            , <span className={styles.position}>{`${index + 1} of ${mailingList.length}`}</span>
+          </p>
+          <Button variant="link" onClick={onBackToEveryone}>
+            Go back to everyone
+          </Button>
+        </div>
+      )}
+      {count > 0 ? (
+        <p className={styles.count}>
+          Prints {count} of {mailingList.length} recipients
+        </p>
+      ) : (
+        <p id={nobodyId} role="status" className={styles.nobody}>
+          {hasStart
+            ? 'There’s nobody to print, because everyone from the start point on is skipped. Tick someone there, or go back to everyone.'
+            : 'There’s nobody to print, because everyone is skipped. Tick someone on the mailing list.'}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Describes why the download is blocked. */
+export const nobodyId = 'nobody-to-print';

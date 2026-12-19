@@ -88,7 +88,7 @@ test('replaces the mailing list only after confirmation, and remembers ready-mad
   await confirm.getByRole('button', { name: 'Replace list' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.reload();
-  await expect(rows(page)).toHaveText(['Wren Invented9 Hypothetical Hill, Supposeburg, WA 00345']);
+  await expect(rows(page)).toHaveText([/^Wren Invented9 Hypothetical Hill, Supposeburg, WA 00345/]);
   await expect(format).toHaveValue('no10');
   await expect(returnAddress).toHaveValue('Imogen Pretend\n3 Fictional Row');
   await expect(page.getByLabel('Font')).toHaveValue('eb-garamond');

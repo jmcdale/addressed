@@ -67,9 +67,9 @@ test('keeps everything it can read from partly invalid data', async ({ page }) =
   await expect(previewStatus(page)).toHaveText('Envelope 1 of 3');
   const rows = page.getByRole('region', { name: 'Mailing list' }).getByRole('listitem');
   await expect(rows).toHaveText([/The Example Family/, /Barnaby Notreal/, /Wren Invented/]);
-  await expect(rows.first().getByRole('button')).toHaveAttribute('aria-current', 'true');
+  await expect(rows.first().getByRole('button', { name: /^The Example Family/ })).toHaveAttribute('aria-current', 'true');
   // Two stored with the same id can still be told apart.
-  await rows.nth(1).getByRole('button').click();
+  await rows.nth(1).getByRole('button', { name: /^Barnaby Notreal/ }).click();
   await expect(previewStatus(page)).toHaveText('Envelope 2 of 3');
 });
 
