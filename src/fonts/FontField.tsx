@@ -109,7 +109,7 @@ export function FontField({ fontId, defaultFontId, onChange }: FontFieldProps) {
         </Button>
         {inUse && (
           <Button variant="link" aria-label={`Remove ${inUse.name}`} onClick={remove}>
-            Remove this font
+            Remove
           </Button>
         )}
       </div>
