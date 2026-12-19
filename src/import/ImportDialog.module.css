@@ -1,0 +1,272 @@
+.dialog {
+  width: min(58rem, calc(100vw - 2 * var(--space-4)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--space-4));
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-large);
+  background: var(--card);
+  box-shadow: var(--shadow-envelope);
+  color: var(--text);
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog::backdrop {
+  background: rgb(43 40 34 / 45%);
+}
+
+.dialog[data-dragging='true'] {
+  outline: 3px dashed var(--ink);
+  outline-offset: -0.5rem;
+}
+
+/* Covers the page while a file is held over it. */
+.dropHere {
+  position: fixed;
+  z-index: 1;
+  inset: var(--space-4);
+  display: grid;
+  place-items: center;
+  border: 3px dashed var(--ink);
+  border-radius: var(--radius-large);
+  background: rgb(230 234 242 / 94%);
+  color: var(--ink);
+  font: 600 2rem/1.2 var(--serif);
+  text-align: center;
+  pointer-events: none;
+}
+
+.header {
+  padding: var(--space-5) var(--space-5) var(--space-4);
+}
+
+.header h2 {
+  margin-bottom: var(--space-2);
+  font-size: 1.625rem;
+}
+
+/* Only focused by the app, to read out the new step. */
+.header h2:focus {
+  outline: none;
+}
+
+.header p {
+  max-width: 42rem;
+  color: var(--text-muted);
+}
+
+.header .warning {
+  margin-top: var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--line-strong);
+  color: var(--text);
+}
+
+.problem,
+.header .problem {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-1) var(--space-5) var(--space-5);
+}
+
+.text {
+  display: block;
+  width: 100%;
+  height: min(20rem, 40dvh);
+  padding: var(--space-4);
+  resize: vertical;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+}
+
+.text::placeholder {
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.body .problem {
+  margin-top: var(--space-3);
+}
+
+.file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.file p,
+.privacy {
+  color: var(--text-muted);
+}
+
+.review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17rem;
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.settings label {
+  display: grid;
+  flex: 1 1 12rem;
+  max-width: 24rem;
+  gap: var(--space-1);
+  min-width: 0;
+  font-weight: 600;
+}
+
+.body select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+.body h3 {
+  margin-bottom: var(--space-2);
+  font-size: 1.125rem;
+}
+
+.columns,
+.examples ul {
+  list-style: none;
+}
+
+.columns li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11.5rem;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--line);
+}
+
+.columnName,
+.samples {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.columnName {
+  font-weight: 600;
+}
+
+.columns [data-ignored='true'] .columnName {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.samples,
+.examples p {
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+
+.examples ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-3);
+}
+
+.examples li {
+  padding: var(--space-4);
+  border-radius: 3px;
+  background: var(--envelope);
+  box-shadow:
+    inset 0 0 0 1px rgb(84 66 33 / 12%),
+    var(--shadow-card);
+  overflow-wrap: anywhere;
+}
+
+.examples li span {
+  display: block;
+}
+
+.examples p {
+  margin-top: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.actions button {
+  min-height: 2.75rem;
+}
+
+.privacy,
+.back {
+  margin-right: auto;
+}
+
+@media (max-width: 48rem) {
+  .header {
+    padding: var(--space-4) var(--space-4) var(--space-3);
+  }
+
+  .body {
+    padding: var(--space-1) var(--space-4) var(--space-4);
+  }
+
+  .review {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .columns li {
+    grid-template-columns: minmax(0, 1fr) 9.5rem;
+    gap: var(--space-3);
+  }
+
+  .actions {
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  /* There's only room for two buttons, and the step that Back leads to has Cancel too. */
+  .actions .cancelReview {
+    display: none;
+  }
+
+  .privacy {
+    width: 100%;
+    font-size: var(--text-small);
+  }
+}

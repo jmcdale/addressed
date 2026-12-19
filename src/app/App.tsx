@@ -1,9 +1,10 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { a7 } from '../core/formats';
 import { layout, type Style } from '../core/layout';
 import type { Recipient } from '../core/recipient';
 import { poppins } from '../fonts/bundledFonts';
 import { useAddressFont } from '../fonts/useAddressFont';
+import { ImportAddresses } from '../import/ImportAddresses';
 import { MailingListPanel } from '../mailing-list/MailingListPanel';
 import { rememberedMailingList } from '../mailing-list/rememberedList';
 import { sampleRecipients } from '../mailing-list/sampleRecipients';
@@ -20,6 +21,7 @@ const defaultStyle: Style = { size: 14 };
 export function App() {
   const [mailingList, setMailingList] = useRemembered(rememberedMailingList);
   const [previewId, setPreviewId] = useRemembered(rememberedPreviewRecipient);
+  const [importing, setImporting] = useState(false);
   const savingWorks = useSavingWorks();
   // What was stored may no longer match the list.
   const selectedId = mailingList.some(({ id }) => id === previewId) ? previewId : mailingList[0]?.id;
@@ -67,6 +69,7 @@ export function App() {
           <Welcome
             font={font}
             style={style}
+            onImport={() => setImporting(true)}
             onTrySample={() => replaceMailingList(sampleRecipients)}
           />
         ) : (
@@ -75,6 +78,7 @@ export function App() {
               mailingList={mailingList}
               selectedId={selectedId}
               onSelect={setPreviewId}
+              onImport={() => setImporting(true)}
             />
             {result && font && (
               <>
@@ -93,6 +97,14 @@ export function App() {
           </div>
         )}
       </main>
+      <ImportAddresses
+        open={importing}
+        onOpenChange={setImporting}
+        currentCount={mailingList.length}
+        onImport={(addresses) =>
+          replaceMailingList(addresses.map((address) => ({ ...address, id: crypto.randomUUID() })))
+        }
+      />
       <footer className={styles.footer}>
         <div className={styles.data}>
           {mailingList.length > 0 && <p>Your addresses never leave your device.</p>}

@@ -24,6 +24,22 @@
   font-size: var(--text-large);
 }
 
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* As tall as the main button beside it. */
+.sample {
+  min-height: 3.125rem;
+}
+
+.hint {
+  margin-top: var(--space-3);
+  color: var(--text-muted);
+}
+
 .privacy {
   display: flex;
   align-items: center;
