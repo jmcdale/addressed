@@ -1,22 +1,23 @@
 import { useState } from 'react';
 import { Button } from '../app/Button';
-import type { Format } from '../core/formats';
+import { describeSize, type Format } from '../core/formats';
 import type { LayoutResult } from '../core/layout';
 import type { AddressFont } from '../fonts/openFont';
 import { savePdf } from './savePdf';
 import styles from './PrintPanel.module.css';
 
 interface PrintPanelProps {
-  layout: LayoutResult;
+  /** Missing, like the format, while the chosen size can't be used. */
+  layout: LayoutResult | undefined;
   font: AddressFont;
-  format: Format;
+  format: Format | undefined;
 }
 
 export function PrintPanel({ layout, font, format }: PrintPanelProps) {
   const [status, setStatus] = useState<'idle' | 'working' | 'failed'>('idle');
 
   async function download() {
-    if (status === 'working') return;
+    if (status === 'working' || !layout || !format) return;
     setStatus('working');
     try {
       await savePdf(layout, font, `addressed-${format.id}.pdf`);
@@ -29,12 +30,22 @@ export function PrintPanel({ layout, font, format }: PrintPanelProps) {
   return (
     <section className={styles.panel} aria-labelledby="print-heading">
       <h2 id="print-heading">Print</h2>
-      <Button variant="primary" aria-disabled={status === 'working'} onClick={download}>
+      <Button
+        variant="primary"
+        aria-disabled={status === 'working' || !format}
+        aria-describedby={format ? undefined : 'print-blocked'}
+        onClick={download}
+      >
         Download PDF
       </Button>
       {status === 'failed' && (
         <p role="alert" className={styles.error}>
           The PDF couldn’t be created. Check your connection, then try again.
+        </p>
+      )}
+      {!format && (
+        <p id="print-blocked" className={styles.error}>
+          Correct the envelope size to download.
         </p>
       )}
       <p className={styles.intro}>In your print dialog, choose:</p>
@@ -46,7 +57,7 @@ export function PrintPanel({ layout, font, format }: PrintPanelProps) {
         <div>
           <dt>Paper size</dt>
           <dd>
-            {format.name}, {format.widthInches} × {format.heightInches} in
+            {format ? `${format.name}, ${describeSize(format)}` : 'Needs a valid size'}
           </dd>
         </div>
       </dl>

@@ -39,3 +39,17 @@
     display: none;
   }
 }
+
+.empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 36rem;
+  min-height: 16rem;
+  padding: var(--space-5);
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  text-align: center;
+  text-wrap: balance;
+}
