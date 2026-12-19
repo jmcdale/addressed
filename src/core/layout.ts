@@ -1,6 +1,6 @@
 import { POINTS_PER_INCH, type Format } from './formats';
 import { addressLines, type Recipient } from './recipient';
-import { layoutReturnAddress } from './returnAddress';
+import { withReturnAddress } from './returnAddress';
 
 /** All the layout needs to know about a font. Read it from the font file, never from the browser. */
 export interface FontMetrics {
@@ -51,33 +51,27 @@ const ENVELOPE_X = 2.25 / 7.25;
 const ENVELOPE_Y = 2.75 / 5.25;
 
 /** Decides everything about what is printed where. The preview and the PDF only draw its result. */
-export function layout({
-  recipients,
-  format,
-  style,
-  font,
-  returnAddress = '',
-}: LayoutInput): LayoutResult {
+export function layout(input: LayoutInput): LayoutResult {
+  return withReturnAddress(layoutRecipients(input), input);
+}
+
+function layoutRecipients({ recipients, format, style, font }: LayoutInput): LayoutResult {
   const width = format.widthInches * POINTS_PER_INCH;
   const height = format.heightInches * POINTS_PER_INCH;
   const leading = style.size * ENVELOPE_LEADING;
 
   return {
-    pages: recipients.map((recipient) => {
-      const recipientTexts = addressLines(recipient).map((text, line) => ({
+    pages: recipients.map((recipient) => ({
+      width,
+      height,
+      recipientIds: [recipient.id],
+      texts: addressLines(recipient).map((text, line) => ({
         text,
         x: width * ENVELOPE_X,
         y: height * ENVELOPE_Y - line * leading,
         size: style.size,
         width: font.widthOfText(text, style.size),
-      }));
-      const surroundings = { width, height, recipientTexts, font };
-      return {
-        width,
-        height,
-        recipientIds: [recipient.id],
-        texts: [...recipientTexts, ...layoutReturnAddress(returnAddress, surroundings)],
-      };
-    }),
+      })),
+    })),
   };
 }

@@ -1,4 +1,4 @@
-import type { FontMetrics, PositionedText } from './layout';
+import type { FontMetrics, LayoutInput, LayoutPage, LayoutResult, PositionedText } from './layout';
 
 const LEFT = 27; // 0.375 in, inside the margin most printers can't reach.
 const FIRST_BASELINE_FROM_TOP = 36; // 0.5 in
@@ -8,29 +8,35 @@ const SIZE_BESIDE_RECIPIENT = 0.8;
 /** How far across the envelope it may reach, leaving the top right for the stamp. */
 const WIDEST = 0.6;
 
-interface Surroundings {
-  /** Of the envelope, in points. */
-  width: number;
-  height: number;
-  /** The recipient's lines as printed on this envelope, from the top. */
-  recipientTexts: PositionedText[];
-  font: FontMetrics;
+/** Adds the return address to every envelope, after the recipient's own lines. */
+export function withReturnAddress(
+  result: LayoutResult,
+  { format, font, returnAddress = '' }: LayoutInput,
+): LayoutResult {
+  const lines = returnAddress
+    .split(/\r\n|\r|\n/)
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  if (format.kind !== 'envelope' || lines.length === 0) return result;
+  return {
+    ...result,
+    pages: result.pages.map((page) => ({
+      ...page,
+      texts: [...page.texts, ...positionLines(lines, page, font)],
+    })),
+  };
 }
 
 /**
  * Positions the sender's address at the top left. It is always smaller than the recipient's, and
  * shrinks as far as it must to clear the stamp and the recipient.
  */
-export function layoutReturnAddress(
-  typed: string,
-  { width, height, recipientTexts, font }: Surroundings,
+function positionLines(
+  lines: string[],
+  { width, height, texts: [recipientTop] }: LayoutPage,
+  font: FontMetrics,
 ): PositionedText[] {
-  const lines = typed
-    .split(/\r\n|\r|\n/)
-    .map((line) => line.replace(/\s+/g, ' ').trim())
-    .filter(Boolean);
   const top = height - FIRST_BASELINE_FROM_TOP;
-  const [recipientTop] = recipientTexts;
   const lowest = recipientTop ? recipientTop.y + recipientTop.size : height / 2;
 
   const preferred = Math.min(
