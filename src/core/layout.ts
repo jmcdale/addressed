@@ -1,10 +1,12 @@
 import { POINTS_PER_INCH, type EnvelopeFormat, type Format } from './formats';
 import { includedRecipients } from './inclusion';
 import { layoutLabelSheets } from './labelSheets';
+import { nudged, type Nudge } from './nudge';
 import { addressLines, type Recipient } from './recipient';
 import { withReturnAddress } from './returnAddress';
 import { setLines, type TextArea } from './setLines';
 import type { Style } from './style';
+import { withTestMarks } from './testPrint';
 
 /** All the layout needs to know about a font. Read it from the font file, never from the browser. */
 export interface FontMetrics {
@@ -33,6 +35,10 @@ export interface LayoutInput {
   labelContent?: LabelSheetContent;
   /** The first unused label on the first label sheet, counting from 1 along each row. */
   startLabel?: number;
+  /** Moves everything printed. */
+  nudge?: Nudge;
+  /** Prints only the first address, with a notice and the name of each edge of the page. */
+  testPrint?: boolean;
 }
 
 /** An area of the page, from its bottom left corner. */
@@ -98,7 +104,10 @@ const ENVELOPE_MARGIN = 0.25 * POINTS_PER_INCH;
 export function layout(input: LayoutInput): LayoutResult {
   // Before anything is put on pages, so that every kind of format prints the same recipients.
   const recipients = includedRecipients(input.recipients, input.startId);
-  return withReturnAddress(layoutRecipients({ ...input, recipients }), input);
+  const printed = input.testPrint ? recipients.slice(0, 1) : recipients;
+  const result = withReturnAddress(layoutRecipients({ ...input, recipients: printed }), input);
+  // Last, so that it corrects the printer without changing the design.
+  return nudged(input.testPrint ? withTestMarks(result, input.font) : result, input.nudge);
 }
 
 function layoutRecipients(input: LayoutInput): LayoutResult {

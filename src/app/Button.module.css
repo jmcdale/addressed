@@ -53,3 +53,10 @@
   opacity: 0.45;
   cursor: default;
 }
+
+/* Fading a link would leave its text too faint to read. */
+.link[aria-disabled='true'] {
+  color: var(--text-muted);
+  text-decoration: none;
+  cursor: default;
+}
