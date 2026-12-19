@@ -1,8 +1,8 @@
 import { useId, type CSSProperties } from 'react';
 import { Button } from '../app/Button';
-import { MIN_SIZE, type Style } from '../core/style';
+import { defaultStyles, MIN_SIZE, type Style, type StyleKind } from '../core/style';
 import { bundledFonts } from '../fonts/bundledFonts';
-import { defaultStyles, MAX_SIZE, type StyleKind } from './rememberedStyle';
+import { MAX_SIZE } from './rememberedStyle';
 import styles from './StylePanel.module.css';
 
 const inks = [

@@ -9,7 +9,14 @@
 
 .stage {
   width: 100%;
-  min-width: min(100%, 20rem);
+  /* Fits the window's height, but never less than 14.5rem tall if there is the width for it. */
+  min-width: min(100%, 14.5rem * var(--ratio));
+  max-width: calc((100vh - 17rem) * var(--ratio));
+}
+
+/* Leaves room for a warning, so that the pager stays within the window. */
+.stage:has(+ .warnings:not(:empty)) {
+  max-width: calc((100vh - 24rem) * var(--ratio));
 }
 
 .warnings {
@@ -61,4 +68,18 @@
   .pager [aria-hidden] {
     display: none;
   }
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 36rem;
+  min-height: 16rem;
+  padding: var(--space-5);
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  text-align: center;
+  text-wrap: balance;
 }

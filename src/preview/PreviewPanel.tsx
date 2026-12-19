@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Button } from '../app/Button';
 import type { LayoutResult } from '../core/layout';
 import type { AddressFont } from '../fonts/openFont';
@@ -25,13 +26,7 @@ export function PreviewPanel({ layout, font, pageIndex, onPageChange }: PreviewP
 
   return (
     <section className={styles.panel} aria-label="Preview">
-      <div
-        className={styles.stage}
-        // As large as fits in the window, above the pager and any warning.
-        style={{
-          maxWidth: `calc((100vh - ${warnings.length > 0 ? 24 : 17}rem) * ${page.width / page.height})`,
-        }}
-      >
+      <div className={styles.stage} style={{ '--ratio': page.width / page.height } as CSSProperties}>
         <Envelope width={page.width} height={page.height}>
           <PagePreview page={page} font={font} />
         </Envelope>

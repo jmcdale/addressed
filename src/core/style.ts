@@ -11,3 +11,10 @@ export interface Style {
 
 /** Text is never shrunk below this, in points. */
 export const MIN_SIZE = 8;
+
+/** Each kind of format has its own default style, and remembers its own changes. */
+export const defaultStyles = {
+  envelope: { font: 'poppins', size: 14, align: 'left', color: '#000000' },
+} satisfies Record<string, Style>;
+
+export type StyleKind = keyof typeof defaultStyles;

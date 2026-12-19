@@ -1,17 +1,22 @@
 import { useMemo, useRef } from 'react';
-import { a7 } from '../core/formats';
 import { layout } from '../core/layout';
 import type { Recipient } from '../core/recipient';
+import type { StyleKind } from '../core/style';
 import { bundledFonts } from '../fonts/bundledFonts';
 import { useAddressFont } from '../fonts/useAddressFont';
+import { FormatPanel } from '../format/FormatPanel';
+import { chosenFormat, rememberedFormat } from '../format/rememberedFormat';
+import { rememberedReturnAddress } from '../format/rememberedReturnAddress';
+import { ReturnAddressPanel } from '../format/ReturnAddressPanel';
 import { MailingListPanel } from '../mailing-list/MailingListPanel';
 import { rememberedMailingList } from '../mailing-list/rememberedList';
 import { sampleRecipients } from '../mailing-list/sampleRecipients';
+import { NoPreview } from '../preview/NoPreview';
 import { PreviewPanel } from '../preview/PreviewPanel';
 import { rememberedPreviewRecipient } from '../preview/rememberedRecipient';
 import { PrintPanel } from '../printing/PrintPanel';
 import { useRemembered, useSavingWorks } from '../storage/remembered';
-import { rememberedStyles, type StyleKind } from '../style/rememberedStyle';
+import { rememberedStyles } from '../style/rememberedStyle';
 import { StylePanel } from '../style/StylePanel';
 import { Welcome } from '../welcome/Welcome';
 import { Button } from './Button';
@@ -21,19 +26,22 @@ import styles from './App.module.css';
 export function App() {
   const [mailingList, setMailingList] = useRemembered(rememberedMailingList);
   const [previewId, setPreviewId] = useRemembered(rememberedPreviewRecipient);
+  const [formatChoice, setFormatChoice] = useRemembered(rememberedFormat);
+  const [returnAddress, setReturnAddress] = useRemembered(rememberedReturnAddress);
   const savingWorks = useSavingWorks();
   // What was stored may no longer match the list.
   const selectedId = mailingList.some(({ id }) => id === previewId) ? previewId : mailingList[0]?.id;
-  const format = a7;
-  const styleKind: StyleKind = 'envelope';
+  const format = useMemo(() => chosenFormat(formatChoice), [formatChoice]);
+  const styleKind: StyleKind = format?.kind ?? 'envelope';
   const [style, setStyle] = useRemembered(rememberedStyles[styleKind]);
   const chosenFont = bundledFonts.find(({ id }) => id === style.font) ?? bundledFonts[0]!;
   const { font, status: fontStatus, tryAgain } = useAddressFont(chosenFont);
 
   // The one layout result that the preview and the PDF both draw.
   const result = useMemo(
-    () => font && layout({ recipients: mailingList, format, style, font }),
-    [mailingList, format, style, font],
+    () =>
+      font && format && layout({ recipients: mailingList, format, style, font, returnAddress }),
+    [mailingList, format, style, font, returnAddress],
   );
 
   const pages = result?.pages ?? [];
@@ -89,13 +97,19 @@ export function App() {
                 pageIndex={pageIndex}
                 onPageChange={(index) => setPreviewId(pages[index]?.recipientIds[0])}
               />
-            ) : (
+            ) : format ? (
+              // Holds the place of the preview until the font has loaded.
               <div />
+            ) : (
+              <NoPreview />
             )}
-            {/* Format controls belong here too, as their own panel. */}
             <div className={styles.controls}>
-              <StylePanel kind={styleKind} style={style} onChange={setStyle} />
-              {result && font && (
+              <div className={styles.settings}>
+                <FormatPanel choice={formatChoice} onChange={setFormatChoice} />
+                <ReturnAddressPanel returnAddress={returnAddress} onChange={setReturnAddress} />
+                <StylePanel kind={styleKind} style={style} onChange={setStyle} />
+              </div>
+              {font && (
                 <PrintPanel
                   layout={result}
                   font={font}

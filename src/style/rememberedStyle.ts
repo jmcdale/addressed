@@ -1,16 +1,10 @@
-import { MIN_SIZE, type Style } from '../core/style';
+import { defaultStyles, MIN_SIZE, type Style, type StyleKind } from '../core/style';
 import { bundledFonts } from '../fonts/bundledFonts';
 import { isObject, type Section } from '../storage/remembered';
 
 export const MAX_SIZE = 36;
 
-/** Each kind of format has its own default style, and remembers its own changes. */
-export const defaultStyles = {
-  envelope: { font: 'poppins', size: 14, align: 'left', color: '#000000' },
-} satisfies Record<string, Style>;
-
-export type StyleKind = keyof typeof defaultStyles;
-
+/** One section for each kind of format, so changing one leaves the others alone. */
 export const rememberedStyles: Record<StyleKind, Section<Style>> = {
   envelope: styleSection('envelopeStyle', defaultStyles.envelope),
 };

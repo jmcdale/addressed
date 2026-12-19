@@ -1,5 +1,6 @@
 import { POINTS_PER_INCH, type Format } from './formats';
 import { addressLines, type Recipient } from './recipient';
+import { withReturnAddress } from './returnAddress';
 import { setLines, type TextArea } from './setLines';
 import type { Style } from './style';
 
@@ -17,6 +18,8 @@ export interface LayoutInput {
   format: Format;
   style: Style;
   font: FontMetrics;
+  /** The sender's address as typed, one printed line per line. Only printed on envelopes. */
+  returnAddress?: string;
 }
 
 /** One line of text. `x` and `y` are the left end of its baseline. */
@@ -61,7 +64,11 @@ const ENVELOPE_Y = 2.75 / 5.25;
 const ENVELOPE_MARGIN = 0.25 * POINTS_PER_INCH;
 
 /** Decides everything about what is printed where. The preview and the PDF only draw its result. */
-export function layout({ recipients, format, style, font }: LayoutInput): LayoutResult {
+export function layout(input: LayoutInput): LayoutResult {
+  return withReturnAddress(layoutRecipients(input), input);
+}
+
+function layoutRecipients({ recipients, format, style, font }: LayoutInput): LayoutResult {
   const width = format.widthInches * POINTS_PER_INCH;
   const height = format.heightInches * POINTS_PER_INCH;
   const area: TextArea = {
