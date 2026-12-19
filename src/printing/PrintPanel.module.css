@@ -47,8 +47,9 @@
   text-align: center;
 }
 
-/* Quieter than the download it comes before. */
+/* Quieter than the download it belongs to, and close to it. */
 .test {
+  margin: calc(var(--space-2) * -1) 0;
   text-align: center;
 }
 

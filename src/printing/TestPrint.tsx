@@ -29,9 +29,8 @@ export function TestPrint({ layoutInput, font, ready }: TestPrintProps) {
         aria-disabled={!ready || !layoutInput || status === 'working'}
         onClick={download}
       >
-        Download a test print
+        Download a one-page test print
       </Button>
-      <p className={styles.intro}>One page, to check the position first.</p>
       {status === 'failed' && (
         <p role="alert" className={styles.error}>
           {SAVE_FAILED}
