@@ -1,11 +1,13 @@
 import { useMemo, useRef } from 'react';
 import { layout } from '../core/layout';
 import type { Recipient } from '../core/recipient';
-import type { StyleKind } from '../core/style';
+import { returnAddressLines } from '../core/returnAddress';
+import { defaultStyles, type StyleKind } from '../core/style';
 import { bundledFonts } from '../fonts/bundledFonts';
 import { useAddressFont } from '../fonts/useAddressFont';
 import { FormatPanel } from '../format/FormatPanel';
 import { chosenFormat, rememberedFormat } from '../format/rememberedFormat';
+import { rememberedLabelSheet } from '../format/rememberedLabelSheet';
 import { rememberedReturnAddress } from '../format/rememberedReturnAddress';
 import { ReturnAddressPanel } from '../format/ReturnAddressPanel';
 import { MailingListPanel } from '../mailing-list/MailingListPanel';
@@ -28,6 +30,7 @@ export function App() {
   const [previewId, setPreviewId] = useRemembered(rememberedPreviewRecipient);
   const [formatChoice, setFormatChoice] = useRemembered(rememberedFormat);
   const [returnAddress, setReturnAddress] = useRemembered(rememberedReturnAddress);
+  const [labelSheet, setLabelSheet] = useRemembered(rememberedLabelSheet);
   const savingWorks = useSavingWorks();
   // What was stored may no longer match the list.
   const selectedId = mailingList.some(({ id }) => id === previewId) ? previewId : mailingList[0]?.id;
@@ -40,14 +43,40 @@ export function App() {
   // The one layout result that the preview and the PDF both draw.
   const result = useMemo(
     () =>
-      font && format && layout({ recipients: mailingList, format, style, font, returnAddress }),
-    [mailingList, format, style, font, returnAddress],
+      font &&
+      format &&
+      layout({
+        recipients: mailingList,
+        format,
+        style,
+        font,
+        returnAddress,
+        labelContent: labelSheet.content,
+        startLabel: labelSheet.startLabel,
+      }),
+    [mailingList, format, style, font, returnAddress, labelSheet],
   );
 
   const pages = result?.pages ?? [];
   const selectedPage = pages.findIndex((page) => page.recipientIds.some((id) => id === selectedId));
   const pageIndex = Math.max(selectedPage, 0);
 
+  const onLabels = format?.kind === 'labelSheet';
+  const returnAddressLabels = onLabels && labelSheet.content === 'returnAddress';
+  const needsReturnAddress = returnAddressLabels && returnAddressLines(returnAddress).length === 0;
+  const blocked = !format
+    ? 'Correct the envelope size to download.'
+    : needsReturnAddress
+      ? 'Enter your return address to download.'
+      : undefined;
+
+  function changeStartLabel(startLabel: number) {
+    setLabelSheet({ ...labelSheet, startLabel });
+    // Whoever was selected may move to another sheet, so stay on the first one.
+    if (pages[0]?.recipientIds[0]) setPreviewId(pages[0].recipientIds[0]);
+  }
+
+  const returnAddressField = useRef<HTMLTextAreaElement>(null);
   const main = useRef<HTMLElement>(null);
   function replaceMailingList(recipients: Recipient[]) {
     setMailingList(recipients);
@@ -80,7 +109,8 @@ export function App() {
         {mailingList.length === 0 ? (
           <Welcome
             font={font}
-            style={style}
+            // The picture is of an envelope, whatever was printed last.
+            style={styleKind === 'envelope' ? style : { ...defaultStyles.envelope, font: style.font }}
             onTrySample={() => replaceMailingList(sampleRecipients)}
           />
         ) : (
@@ -90,23 +120,53 @@ export function App() {
               selectedId={selectedId}
               onSelect={setPreviewId}
             />
-            {result && font ? (
+            {needsReturnAddress ? (
+              <NoPreview>
+                <p>A sheet of your return address will appear here.</p>
+                <Button onClick={() => returnAddressField.current?.focus()}>
+                  Enter your return address
+                </Button>
+              </NoPreview>
+            ) : result && font ? (
               <PreviewPanel
                 layout={result}
                 font={font}
                 pageIndex={pageIndex}
                 onPageChange={(index) => setPreviewId(pages[index]?.recipientIds[0])}
+                selectedId={selectedId}
+                startLabel={labelSheet.startLabel}
+                onStartLabelChange={changeStartLabel}
               />
             ) : format ? (
               // Holds the place of the preview until the font has loaded.
               <div />
             ) : (
-              <NoPreview />
+              <NoPreview>
+                <p>
+                  Your envelope will appear here once its width and height are within the limits.
+                </p>
+              </NoPreview>
             )}
             <div className={styles.controls}>
               <div className={styles.settings}>
-                <FormatPanel choice={formatChoice} onChange={setFormatChoice} />
-                <ReturnAddressPanel returnAddress={returnAddress} onChange={setReturnAddress} />
+                <FormatPanel
+                  choice={formatChoice}
+                  onChange={setFormatChoice}
+                  labelSheet={labelSheet}
+                  onLabelSheetChange={setLabelSheet}
+                />
+                {(!onLabels || returnAddressLabels) && (
+                  <ReturnAddressPanel
+                    ref={returnAddressField}
+                    returnAddress={returnAddress}
+                    hint={
+                      onLabels
+                        ? 'Fills the sheet. Envelopes use the same address.'
+                        : 'Optional. Printed small at the top left.'
+                    }
+                    onChange={setReturnAddress}
+                  />
+                )}
                 <StylePanel kind={styleKind} style={style} onChange={setStyle} />
               </div>
               {font && (
@@ -115,6 +175,7 @@ export function App() {
                   font={font}
                   format={format}
                   ready={fontStatus === 'ready'}
+                  blocked={blocked}
                 />
               )}
             </div>

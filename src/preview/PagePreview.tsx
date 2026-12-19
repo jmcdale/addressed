@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useId } from 'react';
 import type { LayoutPage } from '../core/layout';
 import type { AddressFont } from '../fonts/openFont';
 
@@ -12,22 +12,25 @@ interface PagePreviewProps {
  * so the browser's text shaping can't make it differ from the PDF.
  */
 export const PagePreview = memo(function PagePreview({ page, font }: PagePreviewProps) {
-  const { width, height, texts } = page;
+  const { width, height, texts, labels = [] } = page;
+  const id = useId();
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-label={texts.map((line) => line.text).join(', ')}
     >
+      {labels.map(({ box }, index) => (
+        <clipPath key={index} id={`${id}-${index}`}>
+          <rect {...box} />
+        </clipPath>
+      ))}
       {/* The only place y is flipped: PDF points count up from the bottom, SVG counts down. */}
       <g transform={`translate(0 ${height}) scale(1 -1)`}>
-        {texts.map(({ text, x, y, size, color }, index) => (
-          <path
-            key={index}
-            transform={`translate(${x} ${y})`}
-            fill={color}
-            d={font.outline(text, size)}
-          />
+        {texts.map(({ text, x, y, size, color, clip }, index) => (
+          <g key={index} clipPath={clip && `url(#${id}-${labels.findIndex(({ box }) => box === clip)})`}>
+            <path transform={`translate(${x} ${y})`} fill={color} d={font.outline(text, size)} />
+          </g>
         ))}
       </g>
     </svg>

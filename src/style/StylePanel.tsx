@@ -2,7 +2,7 @@ import { useId, type CSSProperties } from 'react';
 import { Button } from '../app/Button';
 import { defaultStyles, MIN_SIZE, type Style, type StyleKind } from '../core/style';
 import { bundledFonts } from '../fonts/bundledFonts';
-import { MAX_SIZE } from './rememberedStyle';
+import { maxSizes } from './rememberedStyle';
 import styles from './StylePanel.module.css';
 
 const inks = [
@@ -67,7 +67,7 @@ export function StylePanel({ kind, style, onChange }: StylePanelProps) {
           className={styles.slider}
           type="range"
           min={MIN_SIZE}
-          max={MAX_SIZE}
+          max={maxSizes[kind]}
           step={1}
           value={style.size}
           aria-valuetext={`${style.size} points`}

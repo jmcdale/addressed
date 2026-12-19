@@ -1,4 +1,6 @@
-import { POINTS_PER_INCH, type Format } from './formats';
+import { POINTS_PER_INCH, type EnvelopeFormat, type Format } from './formats';
+import { includedRecipients } from './includedRecipients';
+import { layoutLabelSheets } from './labelSheets';
 import { addressLines, type Recipient } from './recipient';
 import { withReturnAddress } from './returnAddress';
 import { setLines, type TextArea } from './setLines';
@@ -8,9 +10,13 @@ import type { Style } from './style';
 export interface FontMetrics {
   /** Proportional to the size. */
   widthOfText(text: string, size: number): number;
+  /** How far letters reach above the baseline, proportional to the size. */
+  ascent(size: number): number;
   /** How far letters reach below the baseline, as a positive number proportional to the size. */
   descent(size: number): number;
 }
+
+export type LabelSheetContent = 'recipients' | 'returnAddress';
 
 /** Everything the printed result depends on. */
 export interface LayoutInput {
@@ -18,8 +24,20 @@ export interface LayoutInput {
   format: Format;
   style: Style;
   font: FontMetrics;
-  /** The sender's address as typed, one printed line per line. Only printed on envelopes. */
+  /** The sender's address as typed, one printed line per line. Not printed on recipient labels. */
   returnAddress?: string;
+  /** What to print on label sheets: the recipients by default. */
+  labelContent?: LabelSheetContent;
+  /** The first unused label on the first label sheet, counting from 1 along each row. */
+  startLabel?: number;
+}
+
+/** An area of the page, from its bottom left corner. */
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 /** One line of text. `x` and `y` are the left end of its baseline. */
@@ -31,14 +49,22 @@ export interface PositionedText {
   width: number;
   /** As #rrggbb. */
   color: string;
+  /** Anything outside this is cut off, so that a label never prints on its neighbors. */
+  clip?: Box;
 }
 
-/** A problem with a recipient, who is still printed. */
-export interface LayoutWarning {
-  type: 'does-not-fit';
-  recipientId: string;
-  /** The first line of their address, to name them by. */
-  name: string;
+/** A problem with an address, which is still printed. `name` is its first line. */
+export type LayoutWarning =
+  | { type: 'does-not-fit'; recipientId: string; name: string }
+  | { type: 'return-address-does-not-fit'; name: string };
+
+/** One label on a sheet. */
+export interface LayoutLabel {
+  box: Box;
+  /** Missing on a blank label, and on one with the return address. */
+  recipientId?: string;
+  /** The lines printed on it. Missing on a blank label. */
+  lines?: string[];
 }
 
 export interface LayoutPage {
@@ -47,6 +73,8 @@ export interface LayoutPage {
   texts: PositionedText[];
   /** Who this page is for, in printing order. */
   recipientIds: string[];
+  /** Every label on the sheet, blank ones included. Missing on an envelope. */
+  labels?: LayoutLabel[];
 }
 
 /** Lengths are in PDF points and the origin is the bottom left of the page. */
@@ -65,10 +93,13 @@ const ENVELOPE_MARGIN = 0.25 * POINTS_PER_INCH;
 
 /** Decides everything about what is printed where. The preview and the PDF only draw its result. */
 export function layout(input: LayoutInput): LayoutResult {
-  return withReturnAddress(layoutRecipients(input), input);
+  const { format } = input;
+  if (format.kind === 'labelSheet') return layoutLabelSheets(input, format);
+  return withReturnAddress(layoutEnvelopes(input, format), input);
 }
 
-function layoutRecipients({ recipients, format, style, font }: LayoutInput): LayoutResult {
+function layoutEnvelopes(input: LayoutInput, format: EnvelopeFormat): LayoutResult {
+  const { style, font } = input;
   const width = format.widthInches * POINTS_PER_INCH;
   const height = format.heightInches * POINTS_PER_INCH;
   const area: TextArea = {
@@ -81,7 +112,7 @@ function layoutRecipients({ recipients, format, style, font }: LayoutInput): Lay
   };
 
   const warnings: LayoutWarning[] = [];
-  const pages = recipients.map((recipient) => {
+  const pages = includedRecipients(input).map((recipient) => {
     const lines = addressLines(recipient);
     const { texts, fits } = setLines(lines, area, style, font);
     if (!fits) {
