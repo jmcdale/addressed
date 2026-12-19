@@ -45,8 +45,9 @@ export function WhoPrints(props: WhoPrintsProps) {
 }
 
 /** Why the download is blocked when nobody is left to print. */
-export function describeNobody(mailingList: Recipient[], startId: string | undefined): string {
-  return mailingList.some(({ id }) => id === startId)
+export function describeNobody(mailingList: Recipient[]): string {
+  // Only worth going back to everyone if someone above the start point isn't skipped.
+  return includedRecipients(mailingList, undefined).length > 0
     ? 'There’s nobody to print, because everyone from the start point on is skipped. Tick someone there, or go back to everyone.'
     : 'There’s nobody to print, because everyone is skipped. Tick someone on the mailing list.';
 }

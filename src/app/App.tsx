@@ -78,7 +78,7 @@ export function App() {
     : needsReturnAddress
       ? 'Enter your return address to download.'
       : nobody
-        ? describeNobody(mailingList, startId)
+        ? describeNobody(mailingList)
         : undefined;
   // Someone who is left out has no envelope to show, but a sheet is still worth seeing.
   const notPrinted = selectedPage === -1 && (nobody || format?.kind === 'envelope');
