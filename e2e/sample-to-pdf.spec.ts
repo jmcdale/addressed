@@ -7,6 +7,10 @@ test('prints the sample addresses, using only the keyboard and no other site', a
 }) => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
+  const failedResponses: string[] = [];
+  page.on('response', (response) => {
+    if (response.status() >= 400) failedResponses.push(response.url());
+  });
   const errors: Error[] = [];
   page.on('pageerror', (error) => errors.push(error));
 
@@ -41,5 +45,6 @@ test('prints the sample addresses, using only the keyboard and no other site', a
   const { origin } = new URL(baseURL!);
   const elsewhere = requests.filter((url) => !url.startsWith(origin) && !url.startsWith(`blob:${origin}`));
   expect(elsewhere).toEqual([]);
+  expect(failedResponses).toEqual([]);
   expect(errors).toEqual([]);
 });
