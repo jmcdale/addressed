@@ -159,6 +159,20 @@ describe('a test print', () => {
     },
   );
 
+  it.each([
+    { count: 7, text: '12 Sample Street', size: 18, align: 'left', senderLines: 9 },
+    { count: 7, text: '12 Sample Street', size: 30, align: 'center', senderLines: 9 },
+    { count: 12, text: 'The Wonderfully Extended Household of Pretendsworth and Notreal', size: 14, align: 'center', senderLines: 0 },
+  ] as const)('never covers an address on a small, crowded envelope: $count lines of $size pt', (crowded) => {
+    const { count, text, size, align, senderLines } = crowded;
+    expectClear({
+      format: smallest,
+      recipients: [{ id: 'a', lines: Array(count).fill(text) }],
+      style: { ...style, align, size },
+      returnAddress: Array(senderLines).fill('The Considerably Long Sender Name of Mockton').join('\n'),
+    });
+  });
+
   it('never covers the address at any start label', () => {
     for (let startLabel = 1; startLabel <= 30; startLabel++) {
       expectClear({ format: avery5160, recipients: [large], style: { ...style, align: 'center', size: 16 }, startLabel });
