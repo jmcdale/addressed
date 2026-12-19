@@ -15,7 +15,7 @@ it.each([
   [no10, 684, 297],
   [customEnvelope(8.25, 6), 594, 432],
 ])('the PDF for $name has pages of its size, with the return address', async (format, width, height) => {
-  const font = openFont(await readFile('src/fonts/poppins/Poppins-Regular.ttf'));
+  const font = await openFont(await readFile('src/fonts/poppins/Poppins-Regular.ttf'));
   const returnAddress = 'Imogen Pretend\n3 Fictional Row\nMockton, VT 00987';
   const style = defaultStyles.envelope;
   const recipients = sampleRecipients.slice(0, 2);

@@ -1,5 +1,6 @@
-import fontkit, { type Glyph } from '@pdf-lib/fontkit';
+import type { Glyph } from '@pdf-lib/fontkit';
 import type { FontMetrics } from '../core/layout';
+import { fontkitFor } from './fontkitFor';
 
 /**
  * Turns off kerning, ligatures and alternates, so that every character is drawn as its own glyph
@@ -38,8 +39,8 @@ const SVG_COMMANDS: Record<PathCommand['command'], string> = {
 
 const commandsOf = (glyph: Glyph) => (glyph.path as unknown as { commands: PathCommand[] }).commands;
 
-export function openFont(bytes: Uint8Array): AddressFont {
-  const font = fontkit.create(bytes);
+export async function openFont(bytes: Uint8Array): Promise<AddressFont> {
+  const font = (await fontkitFor(bytes)).create(bytes);
   const glyphsOf = (text: string) => font.layout(text, plainText()).glyphs;
   // Measuring is slow, and every key press lays out the whole mailing list again.
   const measured = new Map<string, number>();
@@ -54,16 +55,26 @@ export function openFont(bytes: Uint8Array): AddressFont {
 
   const supported = new Map<string, boolean>();
 
+  function canDraw(character: string): boolean {
+    try {
+      // Glyph 0 stands for any missing character. Some fonts also list characters they left blank.
+      const glyphs = glyphsOf(character);
+      return (
+        glyphs.every(({ id, advanceWidth }) => id !== 0 && Number.isFinite(advanceWidth)) &&
+        (character.trim() === '' || glyphs.some((glyph) => commandsOf(glyph).length > 0))
+      );
+    } catch {
+      // The font is damaged where it describes this character. The rest may still be fine.
+      return false;
+    }
+  }
+
   return {
     bytes,
     supports(character) {
       let result = supported.get(character);
       if (result === undefined) {
-        // Glyph 0 stands for any missing character. Some fonts also list characters they left blank.
-        const glyphs = glyphsOf(character);
-        result =
-          glyphs.every(({ id }) => id !== 0) &&
-          (character.trim() === '' || glyphs.some((glyph) => commandsOf(glyph).length > 0));
+        result = canDraw(character);
         supported.set(character, result);
       }
       return result;

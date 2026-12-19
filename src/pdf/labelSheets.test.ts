@@ -15,7 +15,7 @@ const recipients: Recipient[] = Array.from({ length: 35 }, (_, index) => ({
 }));
 
 async function createPdf(name: string, changes: Partial<LayoutInput>) {
-  const font = openFont(await readFile('src/fonts/arimo/Arimo-Regular.ttf'));
+  const font = await openFont(await readFile('src/fonts/arimo/Arimo-Regular.ttf'));
   const style = defaultStyles.labelSheet;
   const result = layout({ recipients, format: avery5160, style, font, ...changes });
   const bytes = await writePdf(result, font);

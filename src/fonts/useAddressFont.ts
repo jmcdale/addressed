@@ -24,8 +24,8 @@ export function useAddressFont({ url }: BundledFont): FontState {
         if (!response.ok) throw new Error(`Font request failed: ${response.status}`);
         return response.arrayBuffer();
       })
-      .then((buffer) => {
-        const font = openFont(new Uint8Array(buffer));
+      .then((buffer) => openFont(new Uint8Array(buffer)))
+      .then((font) => {
         if (!controller.signal.aborted) setLoaded({ url, font });
       })
       .catch(() => {
