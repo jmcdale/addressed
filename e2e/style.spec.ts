@@ -92,6 +92,18 @@ test('keeps what it can read of a stored style, and warns about text that doesnâ
   await expect(warning).toBeHidden();
 });
 
+test('keeps the style when a new mailing list is loaded', async ({ page }) => {
+  const envelopeStyle = { font: 'caveat', size: 20, align: 'center', color: '#1f3b6d' };
+  const stored = { version: 1, sections: { envelopeStyle } };
+  await page.addInitScript((text) => localStorage.setItem('addressed', text), JSON.stringify(stored));
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
+  await expect(page.getByLabel('Font')).toHaveValue('caveat');
+  await expect(page.getByLabel('Size')).toHaveValue('20');
+  await expect(page.getByLabel('Center')).toBeChecked();
+  await expect(firstLine(page)).toHaveAttribute('fill', '#1f3b6d');
+});
+
 test('never prints in the previous font when the chosen one canâ€™t be loaded', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
