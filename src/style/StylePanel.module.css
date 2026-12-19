@@ -1,0 +1,203 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-large);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.header,
+.labelAndValue {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.header h2 {
+  font-size: var(--text-title);
+}
+
+.header button {
+  font-size: var(--text-small);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field label,
+.field legend {
+  padding: 0;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+
+.field legend {
+  margin-bottom: var(--space-1);
+}
+
+.labelAndValue span {
+  font-size: var(--text-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 2.25rem 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  appearance: none;
+  background: var(--card)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%231f3b6d' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right var(--space-3) center / 0.75rem;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.slider {
+  width: 100%;
+  height: 1.75rem;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.segments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.segments label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.625rem;
+  border-radius: calc(var(--radius) - 1px);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--quick);
+}
+
+.segments label:hover {
+  background: var(--ink-wash);
+}
+
+.segments label:has(:checked) {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.segments label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Covers its label, so that it can be found by touch, but shows nothing itself. */
+.segments input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segments svg {
+  width: 1rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+.inks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ink,
+.custom input {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.ink {
+  appearance: none;
+  background: var(--swatch);
+}
+
+/* A ring with a gap around the chosen ink. */
+.ink:checked,
+.custom[data-selected='true'] input {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px var(--ink);
+}
+
+.ink:focus-visible,
+.custom input:focus-visible {
+  outline-offset: 5px;
+}
+
+.field .custom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.custom input {
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  appearance: none;
+  background: none;
+}
+
+.custom input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.custom input::-webkit-color-swatch {
+  border: 0;
+}
+
+.custom input::-moz-color-swatch {
+  border: 0;
+}
+
+/* Until a color is picked, show that it could be any. */
+.custom[data-selected='false'] input {
+  border-color: transparent;
+  background: conic-gradient(#b3392f, #b98a1d, #3d8250, #2f6fae, #7c4a9c, #b3392f);
+}
+
+.custom[data-selected='false'] input::-webkit-color-swatch {
+  opacity: 0;
+}
+
+.custom[data-selected='false'] input::-moz-color-swatch {
+  opacity: 0;
+}

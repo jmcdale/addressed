@@ -1,8 +1,8 @@
 import { useMemo, useRef } from 'react';
 import { a7 } from '../core/formats';
-import { layout, type Style } from '../core/layout';
+import { layout } from '../core/layout';
 import type { Recipient } from '../core/recipient';
-import { poppins } from '../fonts/bundledFonts';
+import { bundledFonts } from '../fonts/bundledFonts';
 import { useAddressFont } from '../fonts/useAddressFont';
 import { MailingListPanel } from '../mailing-list/MailingListPanel';
 import { rememberedMailingList } from '../mailing-list/rememberedList';
@@ -11,11 +11,12 @@ import { PreviewPanel } from '../preview/PreviewPanel';
 import { rememberedPreviewRecipient } from '../preview/rememberedRecipient';
 import { PrintPanel } from '../printing/PrintPanel';
 import { useRemembered, useSavingWorks } from '../storage/remembered';
+import { rememberedStyles, type StyleKind } from '../style/rememberedStyle';
+import { StylePanel } from '../style/StylePanel';
 import { Welcome } from '../welcome/Welcome';
+import { Button } from './Button';
 import { ClearMyData } from './ClearMyData';
 import styles from './App.module.css';
-
-const defaultStyle: Style = { size: 14 };
 
 export function App() {
   const [mailingList, setMailingList] = useRemembered(rememberedMailingList);
@@ -24,9 +25,10 @@ export function App() {
   // What was stored may no longer match the list.
   const selectedId = mailingList.some(({ id }) => id === previewId) ? previewId : mailingList[0]?.id;
   const format = a7;
-  const style = defaultStyle;
-  const fontState = useAddressFont(poppins);
-  const font = fontState.status === 'ready' ? fontState.font : undefined;
+  const styleKind: StyleKind = 'envelope';
+  const [style, setStyle] = useRemembered(rememberedStyles[styleKind]);
+  const chosenFont = bundledFonts.find(({ id }) => id === style.font) ?? bundledFonts[0]!;
+  const { font, status: fontStatus, tryAgain } = useAddressFont(chosenFont);
 
   // The one layout result that the preview and the PDF both draw.
   const result = useMemo(
@@ -52,9 +54,13 @@ export function App() {
         <h1>Addressed</h1>
       </header>
       <main ref={main} tabIndex={-1} className={styles.main}>
-        {fontState.status === 'failed' && (
+        {fontStatus === 'failed' && (
           <p role="alert" className={styles.alert}>
-            The address font couldn’t be loaded. Check your connection, then reload the page.
+            {chosenFont.name} couldn’t be loaded. Check your connection, then{' '}
+            <Button variant="link" onClick={tryAgain}>
+              try again
+            </Button>{' '}
+            or choose another font.
           </p>
         )}
         {!savingWorks && (
@@ -76,20 +82,28 @@ export function App() {
               selectedId={selectedId}
               onSelect={setPreviewId}
             />
-            {result && font && (
-              <>
-                <PreviewPanel
+            {result && font ? (
+              <PreviewPanel
+                layout={result}
+                font={font}
+                pageIndex={pageIndex}
+                onPageChange={(index) => setPreviewId(pages[index]?.recipientIds[0])}
+              />
+            ) : (
+              <div />
+            )}
+            {/* Format controls belong here too, as their own panel. */}
+            <div className={styles.controls}>
+              <StylePanel kind={styleKind} style={style} onChange={setStyle} />
+              {result && font && (
+                <PrintPanel
                   layout={result}
                   font={font}
-                  pageIndex={pageIndex}
-                  onPageChange={(index) => setPreviewId(pages[index]?.recipientIds[0])}
+                  format={format}
+                  ready={fontStatus === 'ready'}
                 />
-                {/* Format and style controls belong here too, each as its own panel. */}
-                <div className={styles.controls}>
-                  <PrintPanel layout={result} font={font} format={format} />
-                </div>
-              </>
-            )}
+              )}
+            </div>
           </div>
         )}
       </main>
@@ -99,7 +113,7 @@ export function App() {
           <ClearMyData />
         </div>
         <p>
-          Addresses set in {poppins.name} (<a href={poppins.licenseUrl}>font license</a>)
+          Addresses set in {chosenFont.name} (<a href={chosenFont.licenseUrl}>font license</a>)
         </p>
       </footer>
     </div>

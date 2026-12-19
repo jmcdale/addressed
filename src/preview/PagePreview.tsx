@@ -21,8 +21,13 @@ export const PagePreview = memo(function PagePreview({ page, font }: PagePreview
     >
       {/* The only place y is flipped: PDF points count up from the bottom, SVG counts down. */}
       <g transform={`translate(0 ${height}) scale(1 -1)`}>
-        {texts.map(({ text, x, y, size }, index) => (
-          <path key={index} transform={`translate(${x} ${y})`} d={font.outline(text, size)} />
+        {texts.map(({ text, x, y, size, color }, index) => (
+          <path
+            key={index}
+            transform={`translate(${x} ${y})`}
+            fill={color}
+            d={font.outline(text, size)}
+          />
         ))}
       </g>
     </svg>

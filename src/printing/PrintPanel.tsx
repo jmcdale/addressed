@@ -10,13 +10,15 @@ interface PrintPanelProps {
   layout: LayoutResult;
   font: AddressFont;
   format: Format;
+  /** False while the chosen font loads, when the layout still uses the previous one. */
+  ready: boolean;
 }
 
-export function PrintPanel({ layout, font, format }: PrintPanelProps) {
+export function PrintPanel({ layout, font, format, ready }: PrintPanelProps) {
   const [status, setStatus] = useState<'idle' | 'working' | 'failed'>('idle');
 
   async function download() {
-    if (status === 'working') return;
+    if (!ready || status === 'working') return;
     setStatus('working');
     try {
       await savePdf(layout, font, `addressed-${format.id}.pdf`);
@@ -29,7 +31,7 @@ export function PrintPanel({ layout, font, format }: PrintPanelProps) {
   return (
     <section className={styles.panel} aria-labelledby="print-heading">
       <h2 id="print-heading">Print</h2>
-      <Button variant="primary" aria-disabled={status === 'working'} onClick={download}>
+      <Button variant="primary" aria-disabled={!ready || status === 'working'} onClick={download}>
         Download PDF
       </Button>
       {status === 'failed' && (

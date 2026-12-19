@@ -12,6 +12,18 @@
   min-width: min(100%, 20rem);
 }
 
+.warnings {
+  max-width: 34rem;
+  color: var(--danger);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Stays in the page, so that a new warning is announced, but takes no extra room. */
+.warnings:empty {
+  margin-bottom: calc(var(--space-6) * -1);
+}
+
 .pager {
   display: flex;
   align-items: center;
@@ -28,6 +40,10 @@
 @media (max-width: 48rem) {
   .panel {
     gap: var(--space-5);
+  }
+
+  .warnings:empty {
+    margin-bottom: calc(var(--space-5) * -1);
   }
 
   .pager {
