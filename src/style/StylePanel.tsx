@@ -111,15 +111,15 @@ export function StylePanel({ kind, style, onChange }: StylePanelProps) {
               onChange={() => change({ color })}
             />
           ))}
-          <label className={styles.custom} data-selected={isCustomInk}>
-            <input
-              type="color"
-              aria-label={isCustomInk ? 'Custom ink color, in use' : 'Custom ink color'}
-              value={style.color}
-              onChange={(event) => change({ color: event.target.value })}
-            />
-            Custom
-          </label>
+          <input
+            type="color"
+            className={styles.customInk}
+            data-selected={isCustomInk}
+            aria-label={isCustomInk ? 'Custom ink color, in use' : 'Custom ink color'}
+            title="Custom"
+            value={style.color}
+            onChange={(event) => change({ color: event.target.value })}
+          />
         </div>
       </fieldset>
     </section>

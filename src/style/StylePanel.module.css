@@ -130,10 +130,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  max-width: 16rem;
+  padding: var(--space-1);
 }
 
 .ink,
-.custom input {
+.customInk {
   flex: none;
   width: 1.75rem;
   height: 1.75rem;
@@ -149,26 +151,18 @@
 
 /* A ring with a gap around the chosen ink. */
 .ink:checked,
-.custom[data-selected='true'] input {
+.customInk[data-selected='true'] {
   box-shadow:
     0 0 0 2px var(--card),
     0 0 0 4px var(--ink);
 }
 
 .ink:focus-visible,
-.custom input:focus-visible {
+.customInk:focus-visible {
   outline-offset: 5px;
 }
 
-.field .custom {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.custom input {
+.customInk {
   overflow: hidden;
   padding: 0;
   border: 1px solid var(--line-strong);
@@ -176,28 +170,28 @@
   background: none;
 }
 
-.custom input::-webkit-color-swatch-wrapper {
+.customInk::-webkit-color-swatch-wrapper {
   padding: 0;
 }
 
-.custom input::-webkit-color-swatch {
+.customInk::-webkit-color-swatch {
   border: 0;
 }
 
-.custom input::-moz-color-swatch {
+.customInk::-moz-color-swatch {
   border: 0;
 }
 
 /* Until a color is picked, show that it could be any. */
-.custom[data-selected='false'] input {
+.customInk[data-selected='false'] {
   border-color: transparent;
   background: conic-gradient(#b3392f, #b98a1d, #3d8250, #2f6fae, #7c4a9c, #b3392f);
 }
 
-.custom[data-selected='false'] input::-webkit-color-swatch {
+.customInk[data-selected='false']::-webkit-color-swatch {
   opacity: 0;
 }
 
-.custom[data-selected='false'] input::-moz-color-swatch {
+.customInk[data-selected='false']::-moz-color-swatch {
   opacity: 0;
 }

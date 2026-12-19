@@ -13,10 +13,17 @@
 }
 
 .warnings {
-  max-width: 34rem;
+  max-width: min(34rem, 100%);
   color: var(--danger);
   text-align: center;
   text-wrap: balance;
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Stays in the page, so that a new warning is announced, but takes no extra room. */

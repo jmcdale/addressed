@@ -25,7 +25,13 @@ export function PreviewPanel({ layout, font, pageIndex, onPageChange }: PreviewP
 
   return (
     <section className={styles.panel} aria-label="Preview">
-      <div className={styles.stage} style={{ maxWidth: `calc((100vh - 17rem) * ${page.width / page.height})` }}>
+      <div
+        className={styles.stage}
+        // As large as fits in the window, above the pager and any warning.
+        style={{
+          maxWidth: `calc((100vh - ${warnings.length > 0 ? 24 : 17}rem) * ${page.width / page.height})`,
+        }}
+      >
         <Envelope width={page.width} height={page.height}>
           <PagePreview page={page} font={font} />
         </Envelope>
@@ -33,8 +39,9 @@ export function PreviewPanel({ layout, font, pageIndex, onPageChange }: PreviewP
       <div aria-live="polite" className={styles.warnings}>
         {warnings.map(({ recipientId, name }) => (
           <p key={recipientId}>
-            <strong>{name} doesn’t fit, even at 8 pt.</strong> The text may be cut off when printed.
-            Shorten the address, or choose a narrower font.
+            <strong className={styles.name}>{name}</strong>
+            This address doesn’t fit, even at 8 pt, and may be cut off when printed. Shorten it, or
+            choose a narrower font.
           </p>
         ))}
       </div>
