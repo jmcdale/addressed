@@ -82,9 +82,12 @@ export function RecipientEditor({ recipient, onChange, onClose }: RecipientEdito
   );
 }
 
-/** Pasted text can hold characters that nobody can see and fonts can't print. */
+/**
+ * Cleans text the way importing does, so that an exported list prints the same when it comes back.
+ * Pasted text can hold characters that nobody can see and fonts can't print.
+ */
 function readTyped(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): string {
   const { value } = event.target;
   const composing = (event.nativeEvent as InputEvent).isComposing;
-  return composing ? value : cleanText(value).replaceAll('\t', ' ');
+  return composing ? value : cleanText(value).replace(/[ \t]+/g, ' ');
 }

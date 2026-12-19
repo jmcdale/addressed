@@ -1,5 +1,5 @@
 import { memo, useId } from 'react';
-import type { LayoutPage } from '../core/layout';
+import type { LayoutPage, PositionedText } from '../core/layout';
 import type { AddressFont } from '../fonts/openFont';
 
 interface PagePreviewProps {
@@ -29,10 +29,17 @@ export const PagePreview = memo(function PagePreview({ page, font }: PagePreview
       <g transform={`translate(0 ${height}) scale(1 -1)`}>
         {texts.map(({ text, x, y, size, color, clip }, index) => (
           <g key={index} clipPath={clip && `url(#${id}-${labels.findIndex(({ box }) => box === clip)})`}>
-            <path transform={`translate(${x} ${y})`} fill={color} d={font.outline(text, size)} />
+            <Line text={text} x={x} y={y} size={size} color={color} font={font} />
           </g>
         ))}
       </g>
     </svg>
   );
+});
+
+type LineProps = Pick<PositionedText, 'text' | 'x' | 'y' | 'size' | 'color'> & { font: AddressFont };
+
+/** Outlines are slow to make, so while one address is edited the rest of a label sheet keeps its own. */
+const Line = memo(function Line({ text, x, y, size, color, font }: LineProps) {
+  return <path transform={`translate(${x} ${y})`} fill={color} d={font.outline(text, size)} />;
 });

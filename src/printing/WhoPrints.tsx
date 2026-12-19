@@ -6,6 +6,8 @@ import styles from './WhoPrints.module.css';
 export interface WhoPrintsProps {
   mailingList: Recipient[];
   startId: string | undefined;
+  /** False when the panel already counts what is printed, as it does for labels. */
+  showCount: boolean;
   /** Goes to a recipient's row in the list. */
   onReveal: (recipientId: string) => void;
   onBackToEveryone: () => void;
@@ -13,12 +15,13 @@ export interface WhoPrintsProps {
 
 /** Says beside the download who will be printed, so that nobody prints part of a list by mistake. */
 export function WhoPrints(props: WhoPrintsProps) {
-  const { mailingList, startId, onReveal, onBackToEveryone } = props;
+  const { mailingList, startId, showCount, onReveal, onBackToEveryone } = props;
   const count = includedRecipients(mailingList, startId).length;
   const index = startIndex(mailingList, startId);
   const start = mailingList[index];
   const hasStart = start !== undefined && start.id === startId;
 
+  if (!hasStart && !(showCount && count > 0)) return null;
   return (
     <div className={styles.who}>
       {hasStart && (
@@ -35,7 +38,7 @@ export function WhoPrints(props: WhoPrintsProps) {
           </Button>
         </div>
       )}
-      {count > 0 && (
+      {showCount && count > 0 && (
         <p className={styles.count}>
           Prints {count} of {mailingList.length} recipients
         </p>

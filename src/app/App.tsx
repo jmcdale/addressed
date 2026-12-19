@@ -223,6 +223,7 @@ export function App() {
                       : {
                           mailingList,
                           startId,
+                          showCount: !onLabels,
                           onReveal: (id) => list.current?.reveal(id),
                           onBackToEveryone: () => setStartId(undefined),
                         }

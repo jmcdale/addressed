@@ -26,7 +26,7 @@ test('fixes, skips and resumes with the keyboard, and remembers it all', async (
   await list(page).getByRole('button', { name: 'Edit The Example Family' }).press('Enter');
   const name = list(page).getByRole('textbox', { name: 'Name' });
   await expect(name).toBeFocused();
-  await name.fill('The Sample Family');
+  await name.fill('The  Sample Family');
   await expect(preview(page).getByRole('img', { name: /^The Sample Family/ })).toBeVisible();
   await name.press('Enter');
   await expect(list(page).getByRole('button', { name: 'Edit The Sample Family' })).toBeFocused();
