@@ -14,6 +14,30 @@
   max-width: calc((100vh - 17rem) * var(--ratio));
 }
 
+/* Leaves room for a warning, so that the pager stays within the window. */
+.stage:has(+ .warnings:not(:empty)) {
+  max-width: calc((100vh - 24rem) * var(--ratio));
+}
+
+.warnings {
+  max-width: min(34rem, 100%);
+  color: var(--danger);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Stays in the page, so that a new warning is announced, but takes no extra room. */
+.warnings:empty {
+  margin-bottom: calc(var(--space-6) * -1);
+}
+
 .pager {
   display: flex;
   align-items: center;
@@ -30,6 +54,10 @@
 @media (max-width: 48rem) {
   .panel {
     gap: var(--space-5);
+  }
+
+  .warnings:empty {
+    margin-bottom: calc(var(--space-5) * -1);
   }
 
   .pager {
