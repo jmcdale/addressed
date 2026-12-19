@@ -150,6 +150,28 @@ describe('importing columns', () => {
     expect(printed(text)).toEqual([barnaby]);
   });
 
+  describe.each(['Name,Address,Address 2,City,State,Zip', 'Name,Street,Unit,City,State,Zip'])(
+    'with a whole address of several lines in one cell, below %s',
+    (headers) => {
+      it.each([
+        [['12 Sample Street', 'Testville, OR 00123']],
+        [['12 Sample Street', 'Apt 4', 'Testville, OR 00123']],
+        [['c/o Wren Invented', '12 Sample Street', 'Apt 4', 'Testville, OR 00123']],
+        [['1 Fake Road', 'Inventon', 'AB1 2CD', 'United Kingdom']],
+      ])('prints each line separately: %j', (lines) => {
+        const text = `${headers}\nThe Example Family,"${lines.join('\n')}",,,,`;
+        expect(printed(text)).toEqual([['The Example Family', ...lines]]);
+      });
+
+      it('prints a second address line from its own column above the city', () => {
+        const text = `${headers}\nThe Example Family,"12 Sample Street\nTestville, OR 00123",Apt 4,,,`;
+        expect(printed(text)).toEqual([
+          ['The Example Family', '12 Sample Street', 'Apt 4', 'Testville, OR 00123'],
+        ]);
+      });
+    },
+  );
+
   it('says which rows have nothing to print, by their row in the spreadsheet', () => {
     const text =
       'Name,Address,City,State,Zip,Notes\nBarnaby Notreal,618 Figment Road,Dreamfield,OH,00890,\n\n,,,,,Order more stamps';
