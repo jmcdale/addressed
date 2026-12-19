@@ -10,7 +10,7 @@ async function openBusyWorkspace(page: Page, sections = {}) {
   const stored = {
     mailingList: [person('1', 'The Example Family'), person('2', longName), person('3', 'Wren Invented', { zip: '' }), person('2', 'Otto Placeholder')],
     startPoint: '2',
-    previewRecipient: '2',
+    previewRecipient: '3',
     returnAddress: 'Imogen Pretend\n3 Fictional Row\nMockton, VT 00987',
     loadingGuides: { a7: { arrowSide: 'other', arrowEdge: 'left' }, avery5160: { arrowSide: 'other', arrowEdge: 'left' } },
     ...sections,
@@ -31,20 +31,22 @@ for (const [what, sections] of [
     await page.setViewportSize({ width: 1280, height: 720 });
     await openBusyWorkspace(page, sections);
     const print = region(page, 'Print');
+    const picture = region(page, 'Preview').getByRole(what === 'envelopes' ? 'img' : 'group');
     const check = async (preview: number, settings: number) => {
       // The whole panel is on the screen, with nothing cut off inside it.
       await expect(print).toBeInViewport({ ratio: 1 });
       expect(await print.evaluate((panel) => panel.scrollHeight - panel.clientHeight)).toBeLessThanOrEqual(0);
       await expect(page.getByRole('button', { name: 'Download PDF' })).toBeInViewport({ ratio: 1 });
       await expect(print.getByRole('img')).toBeInViewport({ ratio: 1 });
-      expect((await box(region(page, 'Preview'))).height).toBeGreaterThan(preview);
+      expect((await box(picture)).height).toBeGreaterThan(preview);
       const format = await box(region(page, 'Format'));
       expect((await box(print)).y - format.y).toBeGreaterThan(settings);
     };
-    await check(330, 330);
+    // A label sheet scrolls, so it can do with less.
+    await check(what === 'envelopes' ? 260 : 220, 330);
     await expect(print).toContainText(`Starting from ${longName}, 2 of 4`);
     await print.getByText(/warnings? to check/).click();
-    await check(180, 180);
+    await check(150, 180);
   });
 }
 

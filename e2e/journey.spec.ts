@@ -105,7 +105,8 @@ test('a whole session with only the keyboard, from import to download, found aga
 
   // Nothing went to another site, and nothing went wrong
   const { origin } = new URL(baseURL!);
-  expect(requests.length).toBeGreaterThan(0);
+  // A font that was never chosen is only asked for to store it for use offline.
+  await expect.poll(() => requests.some((url) => url.includes('EBGaramond'))).toBe(true);
   expect(requests.filter((url) => !url.startsWith(origin) && !url.startsWith(`blob:${origin}`))).toEqual([]);
   expect(problems).toEqual([]);
 });
