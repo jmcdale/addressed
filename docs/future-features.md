@@ -13,3 +13,4 @@ Wanted or considered, but not part of version 1. Don't build these without being
 - More label sheets than Avery 5160/8160
 - Multiple saved mailing lists
 - Metric units
+- Rotate the output 180°, for printers that only feed an envelope well with its flap on one particular edge

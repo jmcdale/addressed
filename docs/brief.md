@@ -23,6 +23,7 @@ The owner uses it every year, and first-time visitors must succeed without help.
 
 **List**
 - Edit inline, search, and use a checkbox to skip a recipient. Show the count to be printed.
+- **Start from here:** an action on every row, for picking up after a jam or running out of envelopes. Everyone above that row is left out, without changing their skip checkboxes, and individual skips still apply below it. Show it clearly in the list and beside the download, such as "Starting from The Example Family, 23 of 60", with one click to go back to everyone. Importing a new list clears it. The PDF always follows list order, even while searching, so the last good envelope shows where to resume.
 - Warn on missing fields, likely duplicates, unsupported characters, and text that won't fit. Warnings explain the fix and link to the row. They never crash the app or silently drop anyone.
 
 **Formats**
@@ -45,10 +46,16 @@ The owner uses it every year, and first-time visitors must succeed without help.
 
 **Printing**
 - Beside the download: "Print at Actual size / 100%" and the paper size to choose.
-- One-page test print, using the first included recipient.
+- One-page test print, using the first included recipient. It also names the four edges of the page (top, right, bottom, left) and says it is a test, so it can be used to find the loading direction.
+- **Loading guide:** answers "which way do I put these in the printer?", which the owner has to work out again every year. Printers differ, so the app learns it from one test print:
+  1. Before printing, the user draws an arrow on the side of a blank envelope facing up in the tray, pointing the way it feeds in.
+  2. After printing the test, the app asks two questions with pictures: is the arrow on the same side as the printing, and which named edge does the arrow point to?
+  3. Same side means load with the address side up; the other side means address side down. The named edge is the one that goes in first.
+  4. The app then shows a simple picture and sentence beside the download every time, such as "Address side down, left edge in first".
+- The loading guide is optional and never blocks a download. It is remembered per format, works for label sheets too, and can be redone if the printer, tray or print settings change. Say that it only holds for the same printer, tray and settings. Before it is set up, show a short prompt to do so.
 - Printer nudge, horizontal and vertical, in an Advanced section. Remembered per format.
 
-**Remembered on the device:** list, skips, return address, style, format, nudges and loaded fonts. "Clear my data" removes everything.
+**Remembered on the device:** list, skips, start point, return address, style, format, nudges, loading guides and loaded fonts. "Clear my data" removes everything.
 
 **Look: modern stationery**
 - Warm paper background, elegant serif headings, clean sans-serif controls, one deep ink-blue accent, soft shadows, and a realistic envelope as the centerpiece.
@@ -75,10 +82,10 @@ The owner uses it every year, and first-time visitors must succeed without help.
 
 Test external behavior only, with invented addresses.
 
-1. **Layout function:** positions for every format, the preserved numbers above, shrinking, overflow warnings, start label, nudge, page breaks.
+1. **Layout function:** positions for every format, the preserved numbers above, shrinking, overflow warnings, start label, nudge, page breaks, starting from a recipient combined with individual skips, and all eight loading guide results (two sides, four edges).
 2. **Import:** raw text in, recipients and warnings out, including every old bug.
 3. **Real PDFs:** generate, reopen, and check page count, page size, embedded font and text.
-4. **One browser run (Playwright):** import, fix a row, skip a row, change format, download, reload and find everything still there.
+4. **One browser run (Playwright):** import, fix a row, skip a row, start from a later row, set up the loading guide, change format, download, reload and find everything still there.
 
 ## Out of scope
 
