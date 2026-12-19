@@ -6,43 +6,29 @@ import styles from './WhoPrints.module.css';
 export interface WhoPrintsProps {
   mailingList: Recipient[];
   startId: string | undefined;
-  /** False when the panel already counts what is printed, as it does for labels. */
-  showCount: boolean;
   /** Goes to a recipient's row in the list. */
   onReveal: (recipientId: string) => void;
   onBackToEveryone: () => void;
 }
 
-/** Says beside the download who will be printed, so that nobody prints part of a list by mistake. */
-export function WhoPrints(props: WhoPrintsProps) {
-  const { mailingList, startId, showCount, onReveal, onBackToEveryone } = props;
-  const count = includedRecipients(mailingList, startId).length;
+/** Says beside the download that printing starts partway, so that nobody does so by mistake. */
+export function WhoPrints({ mailingList, startId, onReveal, onBackToEveryone }: WhoPrintsProps) {
   const index = startIndex(mailingList, startId);
   const start = mailingList[index];
-  const hasStart = start !== undefined && start.id === startId;
-
-  if (!hasStart && !(showCount && count > 0)) return null;
+  if (!start || start.id !== startId) return null;
+  const name = recipientName(start);
   return (
-    <div className={styles.who}>
-      {hasStart && (
-        <div className={styles.start}>
-          <p>
-            Starting from{' '}
-            <Button variant="link" className={styles.name} onClick={() => onReveal(start.id)}>
-              {recipientName(start)}
-            </Button>
-            , <span className={styles.position}>{`${index + 1} of ${mailingList.length}`}</span>
-          </p>
-          <Button variant="link" onClick={onBackToEveryone}>
-            Go back to everyone
-          </Button>
-        </div>
-      )}
-      {showCount && count > 0 && (
-        <p className={styles.count}>
-          Prints {count} of {mailingList.length} recipients
-        </p>
-      )}
+    <div className={styles.start}>
+      <p>
+        <span>Starting from </span>
+        <Button variant="link" className={styles.name} title={name} onClick={() => onReveal(start.id)}>
+          {name}
+        </Button>
+        <span>{`, ${index + 1} of ${mailingList.length}`}</span>
+      </p>
+      <Button variant="link" onClick={onBackToEveryone}>
+        Go back to everyone
+      </Button>
     </div>
   );
 }

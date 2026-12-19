@@ -9,14 +9,6 @@
 
 .stage {
   width: 100%;
-  /* Fits the window's height, but never less than 14.5rem tall if there is the width for it. */
-  min-width: min(100%, 14.5rem * var(--ratio));
-  max-width: calc((100vh - 17rem) * var(--ratio));
-}
-
-/* Leaves room for a warning, so that the pager stays within the window. */
-.stage:has(+ .warnings:not(:empty)) {
-  max-width: calc((100vh - 24rem) * var(--ratio));
 }
 
 .warnings {
@@ -35,15 +27,6 @@
   font-size: var(--text-small);
   text-align: center;
   text-wrap: balance;
-}
-
-/* Leaves room for that line too. */
-.stage:has(~ .nudge) {
-  max-width: calc((100vh - 21rem) * var(--ratio));
-}
-
-.stage:has(+ .warnings:not(:empty)):has(~ .nudge) {
-  max-width: calc((100vh - 28rem) * var(--ratio));
 }
 
 .name {
@@ -72,7 +55,48 @@
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 48rem) {
+/* With room for three columns, the envelope is as large as fits, and the pager stays below it. */
+@media (min-width: 68.01rem) {
+  .panel {
+    justify-content: start;
+    gap: var(--space-4);
+    min-height: 0;
+  }
+
+  .panel > * {
+    flex: none;
+  }
+
+  .stage {
+    display: grid;
+    flex: 1 1 0;
+    container-type: size;
+    place-items: center;
+    min-height: 0;
+  }
+
+  /* Leaves room around it for its shadow. */
+  .panel .stage > * {
+    width: min(97cqw, 95cqh * var(--ratio));
+  }
+
+  .empty {
+    margin: auto;
+  }
+
+  .warnings:empty {
+    margin-bottom: calc(var(--space-4) * -1);
+  }
+}
+
+/* A short window has no room for both lists of fixes. While the print panel shows them, it's enough. */
+@media (min-width: 68.01rem) and (max-height: 50rem) {
+  :global(body):has([aria-controls][aria-expanded='true']) .fix {
+    display: none;
+  }
+}
+
+@media (max-width: 44rem) {
   .panel {
     gap: var(--space-5);
   }
@@ -135,11 +159,7 @@
   margin-bottom: calc(var(--space-4) * -1);
 }
 
-.panel:has(.startLabel) > :not([role='group']) {
-  flex: none;
-}
-
-@media (max-width: 48rem) {
+@media (max-width: 44rem) {
   .startLabel {
     min-height: 3.5rem;
   }

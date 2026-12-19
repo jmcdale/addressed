@@ -139,19 +139,6 @@
   font-weight: 600;
 }
 
-.body select {
-  width: 100%;
-  min-height: 2.75rem;
-  padding: var(--space-2);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: #fff;
-  color: var(--text);
-  font: inherit;
-  font-weight: 400;
-  text-overflow: ellipsis;
-}
-
 .body h3 {
   margin-bottom: var(--space-2);
   font-size: 1.125rem;

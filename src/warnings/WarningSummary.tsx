@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Button } from '../app/Button';
 import type { LayoutWarning } from '../core/layout';
 import { describeFix, describeProblem } from './describeWarning';
@@ -26,19 +26,29 @@ const shownAtFirst = 5;
 
 /** Counts the warnings beside the download. Opens to list them, with a link to each row. */
 export function WarningSummary({ warnings, ...links }: WarningSummaryProps) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
   if (warnings.length === 0) return null;
   return (
-    <details className={styles.summary}>
-      <summary>
+    <>
+      <button
+        type="button"
+        className={styles.summary}
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={() => setOpen(!open)}
+      >
         {warnings.length} {warnings.length === 1 ? 'warning' : 'warnings'} to check
-      </summary>
-      <div className={styles.groups}>
-        {groups.map(({ title, types }) => {
-          const found = warnings.filter(({ type }) => types.includes(type));
-          return found.length > 0 && <Group key={title} title={title} warnings={found} {...links} />;
-        })}
-      </div>
-    </details>
+      </button>
+      {open && (
+        <div id={id} className={styles.groups}>
+          {groups.map(({ title, types }) => {
+            const found = warnings.filter(({ type }) => types.includes(type));
+            return found.length > 0 && <Group key={title} title={title} warnings={found} {...links} />;
+          })}
+        </div>
+      )}
+    </>
   );
 }
 

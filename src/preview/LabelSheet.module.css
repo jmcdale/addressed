@@ -70,8 +70,8 @@
 
 /* With room for three columns, the pager stays in view below the sheet. */
 @media (min-width: 68.01rem) {
-  .scroller {
+  .scroller.scroller {
     flex: 0 1 auto;
-    min-height: 14rem;
+    min-height: 8rem;
   }
 }

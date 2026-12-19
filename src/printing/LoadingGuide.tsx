@@ -35,31 +35,33 @@ export function LoadingGuide({ format, testPrint }: LoadingGuideProps) {
     <div role="group" aria-label="Loading guide" className={styles.guide}>
       {instruction ? (
         <>
-          <div className={styles.result}>
-            <LoadingPicture format={format} instruction={instruction} />
-            <div>
-              <p className={styles.sentence}>{instruction.sentence}</p>
-              <p className={styles.small}>{instruction.detail}</p>
-            </div>
+          <LoadingPicture format={format} instruction={instruction} />
+          <div>
+            <p className={styles.sentence}>{instruction.sentence}</p>
+            <p className={styles.small}>{instruction.detail}</p>
+            <p className={styles.small}>
+              New printer, tray or settings?{' '}
+              <Button
+                ref={opener}
+                variant="link"
+                aria-label="Redo the loading guide"
+                onClick={() => setSettingUp(true)}
+              >
+                Redo
+              </Button>
+            </p>
           </div>
-          <p className={`${styles.small} ${styles.holds}`}>
-            New printer, tray or settings?
-            <Button
-              ref={opener}
-              variant="link"
-              aria-label="Redo the loading guide"
-              onClick={() => setSettingUp(true)}
-            >
-              Redo
-            </Button>
-          </p>
         </>
       ) : (
-        <p className={`${styles.small} ${styles.prompt}`}>
-          <Button ref={opener} variant="link" onClick={() => setSettingUp(true)}>
-            Find out which way to load {onLabels ? 'sheets' : 'envelopes'}
-          </Button>
-        </p>
+        <div>
+          <p className={styles.sentence}>Which way do {onLabels ? 'sheets' : 'envelopes'} go in?</p>
+          <p className={styles.small}>
+            Every printer is different.{' '}
+            <Button ref={opener} variant="link" onClick={() => setSettingUp(true)}>
+              Find out with one test print
+            </Button>
+          </p>
+        </div>
       )}
       {settingUp && (
         <LoadingGuideSetup

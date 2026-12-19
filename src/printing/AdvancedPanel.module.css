@@ -1,5 +1,5 @@
 .panel {
-  padding: var(--space-5);
+  padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-large);
   background: var(--card);
   box-shadow: var(--shadow-card);
