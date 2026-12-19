@@ -175,6 +175,14 @@ describe('characters that aren’t in the font', () => {
     expect(texts[1]).not.toHaveProperty('boxes');
   });
 
+  it('move with the printer nudge', () => {
+    const people = [recipient('a', { name: 'Al 李 Bo' })];
+    const [plain] = run(people).pages[0]!.texts;
+    const [moved] = run(people, { nudge: { right: 0.125, up: 0.25 } }).pages[0]!.texts;
+    // Boxes are measured from the start of their line.
+    expect(moved).toEqual({ ...plain, x: plain!.x + 9, y: plain!.y + 18 });
+  });
+
   it('are counted when shrinking text to fit', () => {
     const { pages, warnings } = run([recipient('a', { name: '李'.repeat(40) })]);
     const [line] = pages[0]!.texts;

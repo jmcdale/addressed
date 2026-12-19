@@ -61,7 +61,8 @@ export function layoutLabelSheets(input: LayoutInput, format: LabelSheetFormat):
 function labelContents(input: LayoutInput, labelsPerSheet: number): LabelContent[] {
   if (input.labelContent === 'returnAddress') {
     const lines = returnAddressLines(input.returnAddress);
-    const count = lines.length === 0 ? 0 : labelsPerSheet + 1 - (input.startLabel ?? 1);
+    const toEndOfSheet = labelsPerSheet + 1 - (input.startLabel ?? 1);
+    const count = lines.length === 0 ? 0 : input.testPrint ? 1 : toEndOfSheet;
     return Array.from({ length: count }, () => ({ lines }));
   }
   return input.recipients.map((recipient) => ({

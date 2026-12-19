@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { includedRecipients } from '../core/inclusion';
-import { layout, type LayoutWarning } from '../core/layout';
+import { layout, type LayoutInput, type LayoutWarning } from '../core/layout';
+import { noNudge } from '../core/nudge';
 import type { Recipient } from '../core/recipient';
 import { returnAddressLines } from '../core/returnAddress';
 import { defaultStyles, type StyleKind } from '../core/style';
@@ -19,7 +20,9 @@ import { NoPreview } from '../preview/NoPreview';
 import { NotPrinted } from '../preview/NotPrinted';
 import { PreviewPanel } from '../preview/PreviewPanel';
 import { rememberedPreviewRecipient } from '../preview/rememberedRecipient';
+import { AdvancedPanel } from '../printing/AdvancedPanel';
 import { PrintPanel } from '../printing/PrintPanel';
+import { rememberedNudges } from '../printing/rememberedNudges';
 import { describeNobody } from '../printing/WhoPrints';
 import { useRemembered, useSavingWorks } from '../storage/remembered';
 import { rememberedStyles } from '../style/rememberedStyle';
@@ -41,6 +44,8 @@ export function App() {
   const [formatChoice, setFormatChoice] = useRemembered(rememberedFormat);
   const [returnAddress, setReturnAddress] = useRemembered(rememberedReturnAddress);
   const [labelSheet, setLabelSheet] = useRemembered(rememberedLabelSheet);
+  const [nudges, setNudges] = useRemembered(rememberedNudges);
+  const nudge = nudges[formatChoice.formatId] ?? noNudge;
   const savingWorks = useSavingWorks();
   // What was stored may no longer match the list.
   const selected = mailingList.find(({ id }) => id === previewId) ?? mailingList[0];
@@ -51,12 +56,10 @@ export function App() {
   const chosenFont = bundledFonts.find(({ id }) => id === style.font) ?? bundledFonts[0]!;
   const { font, status: fontStatus, tryAgain } = useAddressFont(chosenFont);
 
-  // The one layout result that the preview and the PDF both draw.
-  const result = useMemo(
+  const layoutInput = useMemo<LayoutInput | undefined>(
     () =>
       font &&
-      format &&
-      layout({
+      format && {
         recipients: mailingList,
         startId,
         format,
@@ -65,9 +68,12 @@ export function App() {
         returnAddress,
         labelContent: labelSheet.content,
         startLabel: labelSheet.startLabel,
-      }),
-    [mailingList, startId, format, style, font, returnAddress, labelSheet],
+        nudge,
+      },
+    [mailingList, startId, format, style, font, returnAddress, labelSheet, nudge],
   );
+  // The one layout result that the preview and the PDF both draw.
+  const result = useMemo(() => layoutInput && layout(layoutInput), [layoutInput]);
 
   const warnings = result?.warnings ?? noWarnings;
   const warnedIds = useMemo(() => new Set(warnings.map(({ recipientId }) => recipientId)), [warnings]);
@@ -179,6 +185,7 @@ export function App() {
               <PreviewPanel
                 layout={result}
                 font={font}
+                nudge={nudge}
                 pageIndex={selectedPage === -1 ? nearestPage() : selectedPage}
                 onPageChange={showPage}
                 selectedId={selectedId}
@@ -218,10 +225,16 @@ export function App() {
                   </ReturnAddressPanel>
                 )}
                 <StylePanel kind={styleKind} style={style} onChange={setStyle} />
+                <AdvancedPanel
+                  formatId={formatChoice.formatId}
+                  nudge={nudge}
+                  onNudgeChange={(next) => setNudges({ ...nudges, [formatChoice.formatId]: next })}
+                />
               </div>
               {font && (
                 <PrintPanel
                   layout={result}
+                  layoutInput={layoutInput}
                   font={font}
                   format={format}
                   ready={fontStatus === 'ready'}

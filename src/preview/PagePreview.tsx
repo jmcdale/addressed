@@ -21,9 +21,9 @@ export const PagePreview = memo(function PagePreview({ page, font }: PagePreview
       role="img"
       aria-label={texts.map((line) => line.text).join(', ')}
     >
-      {clips.map((box, index) => (
+      {clips.map((clip, index) => (
         <clipPath key={index} id={`${id}-${index}`}>
-          <rect {...box} />
+          <rect {...clip} />
         </clipPath>
       ))}
       {/* The only place y is flipped: PDF points count up from the bottom, SVG counts down. */}

@@ -30,6 +30,22 @@
   color: var(--text-muted);
 }
 
+.nudge {
+  color: var(--text-muted);
+  font-size: var(--text-small);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Leaves room for that line too. */
+.stage:has(~ .nudge) {
+  max-width: calc((100vh - 21rem) * var(--ratio));
+}
+
+.stage:has(+ .warnings:not(:empty)):has(~ .nudge) {
+  max-width: calc((100vh - 28rem) * var(--ratio));
+}
+
 .name {
   color: var(--text);
   display: block;
