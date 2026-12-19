@@ -228,10 +228,22 @@ function readRow({ cells }: Row, columns: Column[], exported: boolean): Address 
     state: text('state', ' '),
     zip: text('zip', ' '),
   };
-  const fields = exported ? splitStreet(joined) : splitShared(joined);
+  // Exporting never writes line breaks, so a cell with some was filled in by someone else.
+  const trusted = exported && !joined.address.includes('\n');
+  const fields = trusted ? splitStreet(joined) : keepLines(joined, splitShared(joined));
 
   if (!columns.some(({ use }) => use === 'lines')) return fields;
   return { lines: [...addressLines(fields), ...cellsFor('lines').flatMap(splitLines)] };
+}
+
+/** Uses ready-made lines for a whole address in one cell, if separate fields would join its lines. */
+function keepLines(joined: SeparateFields, split: SeparateFields): Address {
+  const { name, address, address2, city, state, zip } = joined;
+  const lines = [name, ...splitLines(address)].filter(Boolean);
+  const isWhole = !address2 && !city && !state && !zip;
+  return isWhole && address.includes('\n') && addressLines(split).join('\n') !== lines.join('\n')
+    ? { lines }
+    : split;
 }
 
 /** Separates fields that share a cell, such as "Testville, OR 00123" in the city column. */
