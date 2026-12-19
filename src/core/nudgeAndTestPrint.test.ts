@@ -169,6 +169,22 @@ describe('a test print', () => {
     }
   });
 
+  it('keeps the notice and the edge names on the page at the limits of the nudge', () => {
+    const roomy = [base, { ...base, format: no10 }, { ...base, format: smallest }, { ...base, format: avery5160 }];
+    for (const input of roomy) {
+      for (const right of [-NUDGE_LIMIT, NUDGE_LIMIT]) {
+        for (const up of [-NUDGE_LIMIT, NUDGE_LIMIT]) {
+          const [page] = layout({ ...input, testPrint: true, nudge: { right, up } }).pages;
+          for (const box of page!.texts.filter(isMark).map(inkBox)) {
+            expect(Math.min(box.x, box.y)).toBeGreaterThanOrEqual(0);
+            expect(box.x + box.width).toBeLessThanOrEqual(page!.width);
+            expect(box.y + box.height).toBeLessThanOrEqual(page!.height);
+          }
+        }
+      }
+    }
+  });
+
   function expectClear(changes: Partial<LayoutInput> & { format: Format }) {
     const [page] = layout({ ...base, ...changes, testPrint: true }).pages;
     const { width, height, texts } = page!;
