@@ -55,7 +55,7 @@ export interface PositionedText {
 /** A problem with an address, which is still printed. `name` is its first line. */
 export type LayoutWarning =
   | { type: 'does-not-fit'; recipientId: string; name: string }
-  | { type: 'return-address-does-not-fit'; name: string };
+  | { type: 'return-address-does-not-fit'; recipientId?: undefined; name: string };
 
 /** One label on a sheet. */
 export interface LayoutLabel {

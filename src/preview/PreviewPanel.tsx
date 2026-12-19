@@ -25,7 +25,7 @@ export function PreviewPanel(props: PreviewPanelProps) {
   if (!page) return null;
 
   const warnings = layout.warnings.filter(
-    (warning) => !('recipientId' in warning) || page.recipientIds.includes(warning.recipientId),
+    ({ recipientId }) => recipientId === undefined || page.recipientIds.includes(recipientId),
   );
   const isFirst = pageIndex === 0;
   const isLast = pageIndex === count - 1;
@@ -73,7 +73,7 @@ export function PreviewPanel(props: PreviewPanelProps) {
       )}
       <div aria-live="polite" className={styles.warnings}>
         {warnings.map((warning) => (
-          <p key={'recipientId' in warning ? warning.recipientId : warning.type}>
+          <p key={warning.recipientId ?? warning.type}>
             <strong className={styles.name}>{warning.name}</strong>
             This address doesn’t fit, even at 8 pt, and may be cut off when printed. Shorten it, or
             choose a narrower font.
