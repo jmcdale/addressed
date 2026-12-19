@@ -1,4 +1,5 @@
 import { POINTS_PER_INCH, type Format } from './formats';
+import { includedRecipients } from './inclusion';
 import { addressLines, type Recipient } from './recipient';
 import { withReturnAddress } from './returnAddress';
 import { setLines, type TextArea } from './setLines';
@@ -14,7 +15,10 @@ export interface FontMetrics {
 
 /** Everything the printed result depends on. */
 export interface LayoutInput {
+  /** The whole mailing list. The layout leaves out anyone who isn't printed. */
   recipients: Recipient[];
+  /** The id of the start point. Without one, printing starts at the top of the list. */
+  startId?: string;
   format: Format;
   style: Style;
   font: FontMetrics;
@@ -65,7 +69,9 @@ const ENVELOPE_MARGIN = 0.25 * POINTS_PER_INCH;
 
 /** Decides everything about what is printed where. The preview and the PDF only draw its result. */
 export function layout(input: LayoutInput): LayoutResult {
-  return withReturnAddress(layoutRecipients(input), input);
+  // Before anything is put on pages, so that every kind of format prints the same recipients.
+  const recipients = includedRecipients(input.recipients, input.startId);
+  return withReturnAddress(layoutRecipients({ ...input, recipients }), input);
 }
 
 function layoutRecipients({ recipients, format, style, font }: LayoutInput): LayoutResult {
