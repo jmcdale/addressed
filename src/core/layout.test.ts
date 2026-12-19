@@ -1,16 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { fakeFont } from './fakeFont';
 import { a7 } from './formats';
-import { layout, type FontMetrics, type LayoutInput } from './layout';
+import { layout, type LayoutInput } from './layout';
 import { addressLines, type Recipient } from './recipient';
 import type { Style } from './style';
 
-/** Every character is half as wide as the text is tall, so widths are easy to work out by hand. */
-const font: FontMetrics = {
-  widthOfText: (text, size) => text.length * size * 0.5,
-  ascent: (size) => size,
-  descent: (size) => size * 0.25,
-  supports: () => true,
-};
+const font = fakeFont;
 
 const style: Style = { font: 'any', size: 14, align: 'left', color: '#000000' };
 

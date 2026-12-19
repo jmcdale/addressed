@@ -40,7 +40,7 @@
 }
 
 .dialog::backdrop {
-  background: rgb(43 40 34 / 45%);
+  background: var(--backdrop);
 }
 
 .body {

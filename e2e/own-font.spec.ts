@@ -1,15 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument, PDFDict, PDFName } from 'pdf-lib';
+import { addSampleList, openSampleList, openWithStored } from './helpers';
 
 const otf = 'test-fonts/playfair-display/PlayfairDisplay-Regular.otf';
 const ttf = 'src/fonts/caveat/Caveat-Regular.ttf';
-
-async function openSampleList(page: Page) {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
-  await expect(page.getByRole('button', { name: 'Download PDF' })).toBeEnabled();
-}
 
 const fontField = (page: Page) => page.getByLabel('Font', { exact: true });
 const format = (page: Page) => page.getByRole('combobox', { name: 'Printing on' });
@@ -98,11 +93,7 @@ test('says so when a chosen font is gone, for each kind of format', async ({ pag
 test('shrinks text and warns about characters with a loaded font', async ({ page }) => {
   const name = 'The Extraordinarily Long-Winded Ω Household of Testville and Sampleton';
   const recipient = { id: 'a', name, address: '12 Sample Street', address2: '', city: 'Testville', state: 'OR', zip: '00123' };
-  const stored = { version: 1, sections: { mailingList: [recipient] } };
-  await page.addInitScript((text) => {
-    if (!localStorage.getItem('addressed')) localStorage.setItem('addressed', text);
-  }, JSON.stringify(stored));
-  await page.goto('./');
+  await openWithStored(page, { mailingList: [recipient] });
   await fontField(page).selectOption('Arimo');
   const preview = page.getByRole('region', { name: 'Preview' });
   await expect(preview.getByText('Not in this font')).toBeHidden();
@@ -266,6 +257,49 @@ test('clears loaded fonts in every open tab', async ({ page, context }) => {
   for (const tab of [page, otherTab]) {
     await expect(fontField(tab).getByRole('option', { name: 'Caveat Regular' })).toHaveCount(0);
   }
+});
+
+test('stores nothing again when a font was still loading in another tab while clearing', async ({ page, context }) => {
+  await openSampleList(page);
+  const otherTab = await context.newPage();
+  // Holds up the last part of checking a font.
+  let goOn = () => {};
+  const held = new Promise<void>((resolve) => (goOn = resolve));
+  await otherTab.route('**/writePdf*.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await otherTab.goto('./');
+  const checking = otherTab.waitForRequest('**/writePdf*.js');
+  await load(otherTab, ttf);
+  await checking;
+
+  await clearMyData(page);
+  await expectCleared(page);
+  await expect(otherTab.getByRole('button', { name: 'Try it with sample addresses' })).toBeVisible();
+  expect(await otherTab.evaluate(() => localStorage.length)).toBe(0);
+
+  // Another font, whose check can only finish after the first one's.
+  await addSampleList(otherTab);
+  await otherTab.evaluate(() => {
+    const setItem = Storage.prototype.setItem;
+    const written: string[] = [];
+    Object.assign(window, { written });
+    Storage.prototype.setItem = function (key, value) {
+      written.push(value);
+      setItem.call(this, key, value);
+    };
+  });
+  await load(otherTab, otf);
+  goOn();
+  await expect(chosenFont(otherTab)).toHaveText('Playfair Display Regular');
+  const writtenFonts = await otherTab.evaluate(() => {
+    const { written } = window as unknown as { written: string[] };
+    return written.map((record) => JSON.parse(record).sections.envelopeStyle?.font);
+  });
+  expect(writtenFonts).toEqual([await fontField(otherTab).inputValue()]);
+  await otherTab.reload();
+  await expect(fontField(otherTab).locator('optgroup[label="Your fonts"] option')).toHaveText(['Playfair Display Regular']);
 });
 
 test('waits for loaded fonts to be deleted before it says that everything is cleared', async ({ page }) => {

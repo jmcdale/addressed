@@ -46,15 +46,15 @@
 
 /* Shaded, so that a side without printing doesn't look like a blank front. */
 .back .paper {
-  fill: #eadfc9;
+  fill: var(--envelope-back);
 }
 
 .back + .top {
-  stroke: #eadfc9;
+  stroke: var(--envelope-back);
 }
 
 .flap {
-  fill: #f5eddd;
+  fill: var(--envelope-flap);
   stroke: var(--text-muted);
   stroke-width: 1.25px;
   stroke-linejoin: round;

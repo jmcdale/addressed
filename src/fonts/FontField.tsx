@@ -37,6 +37,7 @@ export function FontField({ fontId, defaultFontId, onChange }: FontFieldProps) {
     setChecking(true);
     try {
       const font = await loadFont(file);
+      if (!font) return;
       onChange(font.id);
       setNews(`Now using ${font.name}.`);
     } catch (problem) {

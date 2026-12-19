@@ -1,18 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-
-async function openSampleList(page: Page) {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).press('Enter');
-}
-
-/** Opens the app as if this had been stored on an earlier visit. */
-async function openWithStored(page: Page, sections: object) {
-  await page.addInitScript(
-    (record) => localStorage.setItem('addressed', record),
-    JSON.stringify({ version: 1, sections }),
-  );
-  await openSampleList(page);
-}
+import { addSampleList, openSampleList, openWithStored } from './helpers';
 
 const guide = (page: Page) =>
   page.getByRole('region', { name: 'Print' }).getByRole('group', { name: 'Loading guide' });
@@ -72,12 +59,13 @@ test('learns from a test print which way to load envelopes, by keyboard, and rem
 
   await page.getByRole('button', { name: 'Clear my data' }).click();
   await dialog(page).getByRole('button', { name: 'Clear my data' }).click();
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
+  await addSampleList(page);
   await expect(findOut(page)).toBeVisible();
 });
 
 test('keeps an earlier guide until a new one is finished', async ({ page }) => {
   await openWithStored(page, { loadingGuides: { a7: { arrowSide: 'printed', arrowEdge: 'top' } } });
+  await addSampleList(page);
   await redo(page).click();
   await press(page, 'I have my test print');
   await choose(page, 'No, the other side');
@@ -128,6 +116,7 @@ test('ignores stored guides that can’t be used', async ({ page }) => {
       a2: { arrowSide: 'other', arrowEdge: 'bottom' },
     },
   });
+  await addSampleList(page);
   await expect(findOut(page)).toBeVisible();
   await format(page).selectOption('a6');
   await expect(findOut(page)).toBeVisible();
@@ -140,6 +129,7 @@ test('says what stops the test print, without stopping the setup', async ({ page
     format: { formatId: 'avery5160' },
     labelSheet: { content: 'returnAddress', startLabel: 1 },
   });
+  await addSampleList(page);
   await findOut(page).click();
   await expect(dialog(page)).toContainText('Enter your return address to download.');
   await answer(page, 'Yes, the same side', 'Top edge');

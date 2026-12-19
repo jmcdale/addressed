@@ -1,4 +1,4 @@
-import { avery5160 } from '../core/formats';
+import { labelSheets, labelsPerSheet } from '../core/formats';
 import type { LabelSheetContent } from '../core/layout';
 import { isObject, type Section } from '../storage/remembered';
 
@@ -10,7 +10,7 @@ export interface LabelSheetChoice {
 }
 
 const fallback: LabelSheetChoice = { content: 'recipients', startLabel: 1 };
-const labelsPerSheet = avery5160.columns * avery5160.rows;
+const highestLabel = Math.max(...labelSheets.map(labelsPerSheet));
 
 export const rememberedLabelSheet: Section<LabelSheetChoice> = {
   key: 'labelSheet',
@@ -22,7 +22,7 @@ export const rememberedLabelSheet: Section<LabelSheetChoice> = {
       typeof startLabel === 'number' &&
       Number.isInteger(startLabel) &&
       startLabel >= 1 &&
-      startLabel <= labelsPerSheet;
+      startLabel <= highestLabel;
     return {
       content: content === 'returnAddress' ? content : fallback.content,
       startLabel: usable ? startLabel : fallback.startLabel,

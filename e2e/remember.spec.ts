@@ -1,9 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-
-async function openSampleList(page: Page) {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).press('Enter');
-}
+import { addSampleList, openSampleList, openWithRecord } from './helpers';
 
 const previewStatus = (page: Page) =>
   page.getByRole('region', { name: 'Preview' }).getByRole('status');
@@ -28,13 +24,6 @@ const household = {
   zip: '00123',
 };
 
-/** Opens the app as if this had been stored on an earlier visit. */
-async function openWithStored(page: Page, stored: unknown) {
-  const text = typeof stored === 'string' ? stored : JSON.stringify(stored);
-  await page.addInitScript((value) => localStorage.setItem('addressed', value), text);
-  await page.goto('./');
-}
-
 const unreadable: [string, unknown][] = [
   ['text that isn’t JSON', '{"version":1,"sec'],
   ['JSON that isn’t a record', 'null'],
@@ -45,14 +34,14 @@ const unreadable: [string, unknown][] = [
 
 for (const [what, stored] of unreadable) {
   test(`starts fresh when it finds ${what}`, async ({ page }) => {
-    await openWithStored(page, stored);
-    await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
+    await openWithRecord(page, stored);
+    await addSampleList(page);
     await expect(previewStatus(page)).toHaveText('Envelope 1 of 8');
   });
 }
 
 test('keeps everything it can read from partly invalid data', async ({ page }) => {
-  await openWithStored(page, {
+  await openWithRecord(page, {
     version: 1,
     sections: {
       previewRecipient: { nonsense: true },

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { addSampleList, openSampleList, openWithStored } from './helpers';
 
 const fontFiles = (urls: string[]) =>
   urls.flatMap((url) => /([^/]+)-Regular[^/]*\.ttf$/.exec(url)?.[1] ?? []);
@@ -24,8 +25,7 @@ test('styles the text by keyboard, and remembers it until reset or cleared', asy
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
 
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).press('Enter');
+  await openSampleList(page);
   await expectDefaultStyle(page);
   const defaultOutline = await firstLine(page).getAttribute('d');
   // Only the font in use is downloaded.
@@ -57,7 +57,7 @@ test('styles the text by keyboard, and remembers it until reset or cleared', asy
 
   await page.getByRole('button', { name: 'Clear my data' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Clear my data' }).click();
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
+  await addSampleList(page);
   await expectDefaultStyle(page);
 });
 
@@ -66,18 +66,14 @@ test('keeps what it can read of a stored style, and warns about text that doesnâ
 }) => {
   const name = 'The Extraordinarily Long-Winded Household '.repeat(3).trim();
   const recipient = { address: '12 Sample Street', address2: '', city: 'Testville', state: 'OR', zip: '00123' };
-  const stored = {
-    version: 1,
-    sections: {
-      mailingList: [
-        { ...recipient, id: 'long', name },
-        { ...recipient, id: 'short', name: 'The Example Family' },
-      ],
-      envelopeStyle: { font: 'no-such-font', size: 900, align: 'center', color: 'red' },
-    },
+  const sections = {
+    mailingList: [
+      { ...recipient, id: 'long', name },
+      { ...recipient, id: 'short', name: 'The Example Family' },
+    ],
+    envelopeStyle: { font: 'no-such-font', size: 900, align: 'center', color: 'red' },
   };
-  await page.addInitScript((text) => localStorage.setItem('addressed', text), JSON.stringify(stored));
-  await page.goto('./');
+  await openWithStored(page, sections);
   await expect(page.getByLabel('Font')).toHaveValue('poppins');
   await expect(page.getByLabel('Size')).toHaveValue('14');
   await expect(page.getByLabel('Center')).toBeChecked();
@@ -94,10 +90,8 @@ test('keeps what it can read of a stored style, and warns about text that doesnâ
 
 test('keeps the style when a new mailing list is loaded', async ({ page }) => {
   const envelopeStyle = { font: 'caveat', size: 20, align: 'center', color: '#1f3b6d' };
-  const stored = { version: 1, sections: { envelopeStyle } };
-  await page.addInitScript((text) => localStorage.setItem('addressed', text), JSON.stringify(stored));
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
+  await openWithStored(page, { envelopeStyle });
+  await addSampleList(page);
   await expect(page.getByLabel('Font')).toHaveValue('caveat');
   await expect(page.getByLabel('Size')).toHaveValue('20');
   await expect(page.getByLabel('Center')).toBeChecked();
@@ -105,8 +99,7 @@ test('keeps the style when a new mailing list is loaded', async ({ page }) => {
 });
 
 test('never prints in the previous font when the chosen one canâ€™t be loaded', async ({ page }) => {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
+  await openSampleList(page);
   await page.route('**/Caveat-Regular*.ttf', (route) => route.abort());
   await page.getByLabel('Font').selectOption('Caveat');
   await expect(page.getByRole('alert')).toContainText('Caveat couldnâ€™t be loaded');

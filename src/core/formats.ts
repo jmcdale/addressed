@@ -52,6 +52,8 @@ export const avery5160: LabelSheetFormat = {
 /** Every envelope with a fixed size, in the order they are offered. */
 export const standardEnvelopes: EnvelopeFormat[] = [a7, a6, a2, no10];
 export const labelSheets: LabelSheetFormat[] = [avery5160];
+export const labelsPerSheet = ({ columns, rows }: LabelSheetFormat): number => columns * rows;
+
 /** Every format with a fixed size. */
 export const standardFormats: Format[] = [...standardEnvelopes, ...labelSheets];
 

@@ -61,7 +61,7 @@ function Stamp() {
   return (
     <svg className={styles.stamp} viewBox="0 0 56 72">
       <mask id="stamp-holes">
-        <rect width="56" height="72" fill="#fff" />
+        <rect width="56" height="72" fill="var(--white)" />
         {holes.flatMap((x) => [0, 72].map((y) => <circle key={`${x} ${y}`} cx={x} cy={y} r="2.5" />))}
         {more.flatMap((y) => [0, 56].map((x) => <circle key={`${x} ${y}`} cx={x} cy={y} r="2.5" />))}
       </mask>

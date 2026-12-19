@@ -1,17 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { fakeFont } from './fakeFont';
 import { a2, a7, avery5160, customEnvelope, customLimits, no10, type Format } from './formats';
-import { layout, type Box, type FontMetrics, type LayoutInput } from './layout';
+import { layout, type Box, type LayoutInput } from './layout';
 import { NUDGE_LIMIT } from './nudge';
 import type { Recipient } from './recipient';
 import type { Style } from './style';
 
-/** Every character is half as wide as the text is tall, so widths are easy to work out by hand. */
-const font: FontMetrics = {
-  widthOfText: (text, size) => text.length * size * 0.5,
-  ascent: (size) => size,
-  descent: (size) => size * 0.25,
-  supports: () => true,
-};
+const font = fakeFont;
 const style: Style = { font: 'any', size: 14, align: 'left', color: '#000000' };
 const family: Recipient = {
   id: 'a', name: 'The Example Family', address: '12 Sample Street', address2: '', city: 'Testville', state: 'OR', zip: '00123',

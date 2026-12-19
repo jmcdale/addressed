@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openSampleList } from './helpers';
 
 const cells = [
   ['Name', 'Street', 'City', 'State', 'Zip'],
@@ -60,8 +61,7 @@ test('imports pasted cells with only the keyboard, correcting a column on the wa
 test('replaces the mailing list only after confirmation, and remembers ready-made lines', async ({
   page,
 }) => {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
+  await openSampleList(page);
   const format = page.getByRole('combobox', { name: 'Printing on' });
   const returnAddress = page.getByRole('textbox', { name: 'Your name and address' });
   await format.selectOption('no10');
@@ -117,8 +117,7 @@ test('imports chosen and dropped files', async ({ page }) => {
 test('explains what is wrong with an unusable text or file, and keeps the mailing list', async ({
   page,
 }) => {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
+  await openSampleList(page);
   await page.getByRole('button', { name: 'Import a new list' }).click();
   await paste(page, 'Hello there');
   await expect(page.getByRole('alert')).toContainText('No addresses found');

@@ -10,6 +10,7 @@ import {
 import { flushSync } from 'react-dom';
 import { Button } from '../app/Button';
 import { saveFile } from '../app/saveFile';
+import { scrollIntoContainer } from '../app/scrollIntoContainer';
 import { includedRecipients, startIndex } from '../core/inclusion';
 import type { Recipient } from '../core/recipient';
 import { exportCsv } from './exportCsv';
@@ -89,17 +90,10 @@ export function MailingListPanel(props: MailingListPanelProps) {
     },
   }));
 
-  // Keep the selected row visible while stepping through the preview. Scrolls only the list:
-  // scrollIntoView would also move the page when the panels are stacked.
+  // Keep the selected row visible while stepping through the preview.
   useEffect(() => {
     const row = list.current?.querySelector('[aria-current="true"]')?.closest('li');
-    if (!list.current || !row) return;
-    const visible = list.current.getBoundingClientRect();
-    const { top, bottom } = row.getBoundingClientRect();
-    if (top < visible.top) list.current.scrollTop -= visible.top - top;
-    else if (bottom > visible.bottom) {
-      list.current.scrollTop += Math.min(bottom - visible.bottom, top - visible.top);
-    }
+    if (list.current && row) scrollIntoContainer(list.current, row);
   }, [selectedId, startId, editingId]);
 
   return (

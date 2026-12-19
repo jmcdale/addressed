@@ -39,7 +39,7 @@ To look at a real PDF, run `PDF_OUT=sample.pdf npm test`.
 
 - `src/core/` decides what is printed where. `layout()` is a pure function that returns pages of positioned text, in points from the bottom left.
 - `src/import/` turns pasted text or a file into recipients. `importList()` is a pure function that also reports what it detected, and takes the user's corrections.
-- `src/preview/` and `src/pdf/` only draw that result, so they can't disagree.
+- `src/preview/` and `src/pdf/` only draw the result of `layout()`, so they can't disagree.
 - `src/fonts/` reads each font file once, for measuring, previewing and embedding alike. A font is only downloaded once it's chosen. The files are exactly as published, because their licenses restrict changed versions. Fonts the user loads are checked first and kept in IndexedDB. `fontkitFor()` explains why `.otf` fonts need a second font library.
 - `vite-plugin-pwa` stores the whole app on the device for use offline. `useNewVersion()` starts that after the first view, and offers new versions.
 - `src/storage/` remembers things on the device. Each feature declares a section of the stored record in its own file, and uses it through `useRemembered()`. Data kept anywhere else must be added to `clearMyData()`.

@@ -6,10 +6,10 @@ const otherStores: (() => Promise<void>)[] = [clearLoadedFonts];
 
 /** Removes everything stored on this device. Rejects if any of it couldn't be removed. */
 export async function clearMyData() {
-  const results = await Promise.allSettled([
-    (async () => forgetSections())(),
-    ...otherStores.map((clear) => clear()),
-  ]);
+  const forget = async () => forgetSections();
+  const results = await Promise.allSettled([forget(), ...otherStores.map((clear) => clear())]);
+  // Again, in case another tab was just saving something that used one of the other stores.
+  results.push(...(await Promise.allSettled([forget()])));
   if (results.some(({ status }) => status === 'rejected')) {
     throw new Error('Some data couldn’t be removed.');
   }

@@ -26,7 +26,12 @@ export type Recipient = Address & {
 
 /** What to call a recipient in the app: the first line of their address. */
 export function recipientName(address: Address): string {
-  return addressLines(address)[0] ?? 'Unnamed recipient';
+  return displayName(addressLines(address)[0]);
+}
+
+/** Something to call a recipient whose name may be empty, as it can be in a warning. */
+export function displayName(name: string | undefined): string {
+  return name || 'Unnamed recipient';
 }
 
 /** The lines to print for a recipient, without blank ones. */

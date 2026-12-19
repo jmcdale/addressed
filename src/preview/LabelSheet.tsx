@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react';
+import { scrollIntoContainer } from '../app/scrollIntoContainer';
 import type { LayoutLabel, LayoutPage } from '../core/layout';
 import type { AddressFont } from '../fonts/openFont';
 import { PagePreview } from './PagePreview';
@@ -21,16 +22,10 @@ export function LabelSheet(props: LabelSheetProps) {
   const scroller = useRef<HTMLDivElement>(null);
   const columns = labels.filter(({ box }) => box.y === labels[0]?.box.y).length;
 
-  // Bring the selected recipient's label into view. Scrolls only the sheet, never the page.
+  // Bring the selected recipient's label into view.
   useEffect(() => {
     const label = scroller.current?.querySelector('[data-selected="true"]');
-    if (!scroller.current || !label) return;
-    const visible = scroller.current.getBoundingClientRect();
-    const { top, bottom, left, right } = label.getBoundingClientRect();
-    if (top < visible.top) scroller.current.scrollTop -= visible.top - top;
-    if (bottom > visible.bottom) scroller.current.scrollTop += bottom - visible.bottom;
-    if (left < visible.left) scroller.current.scrollLeft -= visible.left - left;
-    if (right > visible.right) scroller.current.scrollLeft += right - visible.right;
+    if (scroller.current && label) scrollIntoContainer(scroller.current, label);
   }, [selectedId, page]);
 
   // Left and right already move between radio buttons. Up and down should follow the grid.

@@ -1,20 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
-
-async function openSampleList(page: Page) {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).press('Enter');
-}
-
-/** Opens the app as if this had been stored on an earlier visit. */
-async function openWithStored(page: Page, sections: object) {
-  await page.addInitScript(
-    (record) => localStorage.setItem('addressed', record),
-    JSON.stringify({ version: 1, sections }),
-  );
-  await openSampleList(page);
-}
+import { addSampleList, openSampleList, openWithStored } from './helpers';
 
 const preview = (page: Page) => page.getByRole('region', { name: 'Preview' });
 const format = (page: Page) => page.getByRole('combobox', { name: 'Printing on' });
@@ -41,6 +28,7 @@ test('downloads a one-page test print by keyboard', async ({ page }) => {
 
 test('has no test print while there is nothing to print', async ({ page }) => {
   await openWithStored(page, { format: { formatId: 'custom', customWidth: 'wide' } });
+  await addSampleList(page);
   let downloads = 0;
   page.on('download', () => downloads++);
   await expect(testPrint(page)).toBeDisabled();
@@ -78,13 +66,14 @@ test('nudges each format on its own by keyboard, and remembers it', async ({ pag
 
   await page.getByRole('button', { name: 'Clear my data' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Clear my data' }).click();
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
+  await addSampleList(page);
   await format(page).selectOption('avery5160');
   await expect(preview(page)).not.toContainText('moved');
 });
 
 test('ignores a stored nudge that can’t be used', async ({ page }) => {
   await openWithStored(page, { printerNudges: { a7: { right: 9, up: 0.1 }, a6: 'up' } });
+  await addSampleList(page);
   await expect(preview(page)).toContainText('moved 0.1 in up');
   await format(page).selectOption('a6');
   await expect(preview(page)).not.toContainText('moved');

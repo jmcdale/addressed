@@ -281,7 +281,6 @@ export function App() {
                   layout={result}
                   layoutInput={layoutInput}
                   font={font}
-                  format={format}
                   ready={fontStatus === 'ready'}
                   blocked={blocked}
                   warnings={

@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { Button } from '../app/Button';
 import type { LayoutResult } from '../core/layout';
 import { describeNudge, type Nudge } from '../core/nudge';
+import { displayName } from '../core/recipient';
 import type { AddressFont } from '../fonts/openFont';
 import { Envelope } from './Envelope';
 import { describeFix, describeProblem } from '../warnings/describeWarning';
@@ -83,7 +84,7 @@ export function PreviewPanel(props: PreviewPanelProps) {
       )}
       <div aria-live="polite" className={styles.warnings}>
         {warnings[0] && (
-          <strong className={styles.name}>{warnings[0].name || 'Unnamed recipient'}</strong>
+          <strong className={styles.name}>{displayName(warnings[0].name)}</strong>
         )}
         {warnings.map((warning) => (
           <p key={warning.type}>

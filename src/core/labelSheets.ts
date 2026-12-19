@@ -1,4 +1,4 @@
-import { POINTS_PER_INCH, type LabelSheetFormat } from './formats';
+import { labelsPerSheet, POINTS_PER_INCH, type LabelSheetFormat } from './formats';
 import type { Box, LayoutInput, LayoutPage, LayoutResult, LayoutWarning } from './layout';
 import { addressLines } from './recipient';
 import { returnAddressLines } from './returnAddress';
@@ -58,10 +58,10 @@ export function layoutLabelSheets(input: LayoutInput, format: LabelSheetFormat):
   return { pages, warnings: input.labelContent === 'returnAddress' ? warnings.slice(0, 1) : warnings };
 }
 
-function labelContents(input: LayoutInput, labelsPerSheet: number): LabelContent[] {
+function labelContents(input: LayoutInput, labelCount: number): LabelContent[] {
   if (input.labelContent === 'returnAddress') {
     const lines = returnAddressLines(input.returnAddress);
-    const toEndOfSheet = labelsPerSheet + 1 - (input.startLabel ?? 1);
+    const toEndOfSheet = labelCount + 1 - (input.startLabel ?? 1);
     const count = lines.length === 0 ? 0 : input.testPrint ? 1 : toEndOfSheet;
     return Array.from({ length: count }, () => ({ lines }));
   }
@@ -85,7 +85,7 @@ function labelBoxes(format: LabelSheetFormat): Box[] {
   const pitch = labelWidthInches + columnGapInches;
   const left = (widthInches - columns * pitch + columnGapInches) / 2;
   const top = (heightInches + rows * labelHeightInches) / 2;
-  return Array.from({ length: rows * columns }, (_, index) => ({
+  return Array.from({ length: labelsPerSheet(format) }, (_, index) => ({
     x: (left + (index % columns) * pitch) * POINTS_PER_INCH,
     y: (top - (Math.floor(index / columns) + 1) * labelHeightInches) * POINTS_PER_INCH,
     width: labelWidthInches * POINTS_PER_INCH,

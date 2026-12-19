@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { openSampleList, openWithStored } from './helpers';
 
 const person = (id: string, name: string, changes = {}) => ({
   id, name, address: `${id} Sample Street`, address2: '', city: 'Testville', state: 'OR', zip: '00123', ...changes,
@@ -99,11 +100,7 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 for (const [name, { stored, open }] of Object.entries(states)) {
   test(`passes the accessibility check: ${name}`, async ({ page }) => {
-    if (stored) {
-      const record = JSON.stringify({ version: 1, sections: stored });
-      await page.addInitScript((text) => localStorage.setItem('addressed', text), record);
-    }
-    await page.goto('./');
+    await openWithStored(page, stored ?? {});
     await expect(page.getByRole('contentinfo')).toContainText('Addresses set in');
     await open?.(page);
     await expectAccessible(page);
@@ -113,8 +110,7 @@ for (const [name, { stored, open }] of Object.entries(states)) {
 }
 
 test('has no motion when the user prefers less', async ({ page }) => {
-  await page.goto('./');
-  await press(page, 'Try it with sample addresses');
+  await openSampleList(page);
   const moving = await page.evaluate(() =>
     [...document.querySelectorAll('*')].filter((element) => {
       const { transitionDuration, animationName } = getComputedStyle(element);
