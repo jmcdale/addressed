@@ -18,6 +18,9 @@ export function PreviewPanel({ layout, font, pageIndex, onPageChange }: PreviewP
   const page = layout.pages[pageIndex];
   if (!page) return null;
 
+  const warnings = layout.warnings.filter(({ recipientId }) =>
+    page.recipientIds.includes(recipientId),
+  );
   const isFirst = pageIndex === 0;
   const isLast = pageIndex === count - 1;
 
@@ -27,6 +30,15 @@ export function PreviewPanel({ layout, font, pageIndex, onPageChange }: PreviewP
         <Envelope width={page.width} height={page.height}>
           <PagePreview page={page} font={font} />
         </Envelope>
+      </div>
+      <div aria-live="polite" className={styles.warnings}>
+        {warnings.map(({ recipientId, name }) => (
+          <p key={recipientId}>
+            <strong className={styles.name}>{name}</strong>
+            This address doesn’t fit, even at 8 pt, and may be cut off when printed. Shorten it, or
+            choose a narrower font.
+          </p>
+        ))}
       </div>
       <div className={styles.pager}>
         <Button aria-disabled={isFirst} onClick={() => !isFirst && onPageChange(pageIndex - 1)}>

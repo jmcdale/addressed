@@ -1,6 +1,7 @@
 import { Button } from '../app/Button';
 import { a7 } from '../core/formats';
-import { layout, type Style } from '../core/layout';
+import { layout } from '../core/layout';
+import type { Style } from '../core/style';
 import type { AddressFont } from '../fonts/openFont';
 import { sampleRecipients } from '../mailing-list/sampleRecipients';
 import { Envelope } from '../preview/Envelope';

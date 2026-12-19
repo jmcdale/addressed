@@ -3,6 +3,7 @@ import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { expect, it } from 'vitest';
 import { a2, a6, a7, customEnvelope, no10 } from '../core/formats';
 import { layout } from '../core/layout';
+import { defaultStyles } from '../core/style';
 import { openFont } from '../fonts/openFont';
 import { sampleRecipients } from '../mailing-list/sampleRecipients';
 import { writePdf } from './writePdf';
@@ -16,8 +17,9 @@ it.each([
 ])('the PDF for $name has pages of its size, with the return address', async (format, width, height) => {
   const font = openFont(await readFile('src/fonts/poppins/Poppins-Regular.ttf'));
   const returnAddress = 'Imogen Pretend\n3 Fictional Row\nMockton, VT 00987';
+  const style = defaultStyles.envelope;
   const recipients = sampleRecipients.slice(0, 2);
-  const result = layout({ recipients, format, style: { size: 14 }, font, returnAddress });
+  const result = layout({ recipients, format, style, font, returnAddress });
   const bytes = await writePdf(result, font);
   // Set PDF_OUT_DIR to keep the files, so they can be rendered and looked at.
   if (process.env.PDF_OUT_DIR) await writeFile(`${process.env.PDF_OUT_DIR}/${format.id}.pdf`, bytes);

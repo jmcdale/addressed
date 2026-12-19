@@ -1,7 +1,7 @@
-import { PDFDocument, PrintScaling } from 'pdf-lib';
+import { PDFDocument, PrintScaling, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import type { LayoutResult } from '../core/layout';
-import type { AddressFont } from '../fonts/openFont';
+import { plainText, type AddressFont } from '../fonts/openFont';
 
 /** Draws a layout result as a PDF, exactly as given. */
 export async function writePdf(result: LayoutResult, font: AddressFont): Promise<Uint8Array> {
@@ -10,13 +10,17 @@ export async function writePdf(result: LayoutResult, font: AddressFont): Promise
   // Ask print dialogs that support it to start at actual size.
   pdf.catalog.getOrCreateViewerPreferences().setPrintScaling(PrintScaling.None);
 
-  // Subsetting also records the widths of ligatures and alternates, which full embedding omits.
-  const embedded = await pdf.embedFont(font.bytes, { subset: true });
+  const embedded = await pdf.embedFont(font.bytes, { subset: true, features: plainText() });
   for (const { width, height, texts } of result.pages) {
     const page = pdf.addPage([width, height]);
-    for (const { text, x, y, size } of texts) {
-      page.drawText(text, { x, y, size, font: embedded });
+    for (const { text, x, y, size, color } of texts) {
+      page.drawText(text, { x, y, size, font: embedded, color: toRgb(color) });
     }
   }
   return pdf.save();
+}
+
+function toRgb(hex: string) {
+  const channel = (start: number) => parseInt(hex.slice(start, start + 2), 16) / 255;
+  return rgb(channel(1), channel(3), channel(5));
 }

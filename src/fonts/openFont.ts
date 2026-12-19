@@ -2,9 +2,20 @@ import fontkit from '@pdf-lib/fontkit';
 import type { FontMetrics } from '../core/layout';
 
 /**
- * One font file, used for measuring, previewing and embedding alike. The PDF library places each
- * glyph by its plain advance width, without kerning, so measuring and outlines do the same.
+ * Turns off kerning, ligatures and alternates, so that every character is drawn as its own glyph
+ * at its plain width. The PDF library can't kern, and anything measured, previewed and embedded
+ * must match. Always pass a new object: fontkit changes the one it is given.
  */
+export const plainText = () => ({
+  kern: false,
+  liga: false,
+  clig: false,
+  calt: false,
+  rlig: false,
+  rclt: false,
+});
+
+/** One font file, used for measuring, previewing and embedding alike. */
 export interface AddressFont extends FontMetrics {
   bytes: Uint8Array;
   /** SVG path data in points with y pointing up, starting from the left end of the baseline. */
@@ -27,18 +38,20 @@ const SVG_COMMANDS: Record<PathCommand['command'], string> = {
 
 export function openFont(bytes: Uint8Array): AddressFont {
   const font = fontkit.create(bytes);
+  const glyphsOf = (text: string) => font.layout(text, plainText()).glyphs;
 
   return {
     bytes,
+    descent: (size) => (-font.descent * size) / font.unitsPerEm,
     widthOfText(text, size) {
-      const units = font.layout(text).glyphs.reduce((sum, glyph) => sum + glyph.advanceWidth, 0);
+      const units = glyphsOf(text).reduce((sum, glyph) => sum + glyph.advanceWidth, 0);
       return (units * size) / font.unitsPerEm;
     },
     outline(text, size) {
       const scale = size / font.unitsPerEm;
       let pen = 0;
       let path = '';
-      for (const glyph of font.layout(text).glyphs) {
+      for (const glyph of glyphsOf(text)) {
         const { commands } = glyph.path as unknown as { commands: PathCommand[] };
         for (const { command, args } of commands) {
           // Arguments alternate between x and y.

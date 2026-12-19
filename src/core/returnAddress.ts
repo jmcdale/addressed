@@ -11,7 +11,7 @@ const WIDEST = 0.6;
 /** Adds the return address to every envelope, after the recipient's own lines. */
 export function withReturnAddress(
   result: LayoutResult,
-  { format, font, returnAddress = '' }: LayoutInput,
+  { format, style, font, returnAddress = '' }: LayoutInput,
 ): LayoutResult {
   const lines = returnAddress
     .split(/\r\n|\r|\n/)
@@ -22,7 +22,7 @@ export function withReturnAddress(
     ...result,
     pages: result.pages.map((page) => ({
       ...page,
-      texts: [...page.texts, ...positionLines(lines, page, font)],
+      texts: [...page.texts, ...positionLines(lines, page, font, style.color)],
     })),
   };
 }
@@ -35,6 +35,7 @@ function positionLines(
   lines: string[],
   { width, height, texts: [recipientTop] }: LayoutPage,
   font: FontMetrics,
+  color: string,
 ): PositionedText[] {
   const top = height - FIRST_BASELINE_FROM_TOP;
   const lowest = recipientTop ? recipientTop.y + recipientTop.size : height / 2;
@@ -55,5 +56,6 @@ function positionLines(
     y: top - line * size * LEADING,
     size,
     width: font.widthOfText(text, size),
+    color,
   }));
 }
