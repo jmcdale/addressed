@@ -1,0 +1,33 @@
+.primary,
+.secondary {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-weight: 600;
+  transition: background var(--quick);
+}
+
+.primary {
+  min-height: 3.125rem;
+  padding-inline: var(--space-5);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.secondary:hover {
+  background: var(--ink-wash);
+}
+
+.primary:hover {
+  background: var(--ink-deep);
+}
+
+/* Stays focusable, so keyboard users don't lose their place. */
+.primary[aria-disabled='true'],
+.secondary[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}

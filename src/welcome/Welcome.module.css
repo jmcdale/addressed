@@ -1,0 +1,52 @@
+.welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 6rem);
+  width: 100%;
+  max-width: 76rem;
+  margin: auto;
+  padding: var(--space-5) var(--space-5) var(--space-6);
+}
+
+.words h2 {
+  font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 30rem;
+  margin: var(--space-5) 0;
+  color: var(--text-muted);
+  font-size: var(--text-large);
+}
+
+.privacy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.privacy svg {
+  flex: none;
+  width: 1.25rem;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.picture {
+  transform: rotate(-2.5deg);
+}
+
+@media (max-width: 48rem) {
+  .welcome {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: var(--space-4);
+  }
+}
