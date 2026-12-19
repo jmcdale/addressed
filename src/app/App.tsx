@@ -32,6 +32,7 @@ import { WarningSummary } from '../warnings/WarningSummary';
 import { Welcome } from '../welcome/Welcome';
 import { Button } from './Button';
 import { ClearMyData } from './ClearMyData';
+import { useNewVersion } from './useNewVersion';
 import styles from './App.module.css';
 
 const noWarnings: LayoutWarning[] = [];
@@ -58,6 +59,8 @@ export function App() {
     defaultStyles[styleKind].font,
   );
   const { font, status: fontStatus, tryAgain } = useAddressFont(chosenFont);
+
+  const changeToNewVersion = useNewVersion(fontStatus !== 'loading');
 
   const layoutInput = useMemo<LayoutInput | undefined>(
     () =>
@@ -128,6 +131,17 @@ export function App() {
     <div className={styles.app}>
       <header className={styles.header}>
         <h1>Addressed</h1>
+        <p role="status" className={styles.newVersion}>
+          {/* Refreshing would lose what the browser refuses to save. The next visit brings it anyway. */}
+          {changeToNewVersion && savingWorks && (
+            <>
+              A new version is ready.{' '}
+              <Button variant="link" onClick={changeToNewVersion}>
+                Refresh
+              </Button>
+            </>
+          )}
+        </p>
       </header>
       <main ref={main} tabIndex={-1} className={styles.main}>
         {fontMissing && chosenFont && mailingList.length > 0 && (

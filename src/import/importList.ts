@@ -236,13 +236,25 @@ function readRow({ cells }: Row, columns: Column[], exported: boolean): Address 
   return { lines: [...addressLines(fields), ...cellsFor('lines').flatMap(splitLines)] };
 }
 
-/** Uses ready-made lines for a whole address in one cell, if separate fields would join its lines. */
+/** Uses ready-made lines if separate fields would join lines that came apart. */
 function keepLines(joined: SeparateFields, split: SeparateFields): Address {
   const { name, address, address2, city, state, zip } = joined;
-  const lines = [name, ...splitLines(address)].filter(Boolean);
-  const isWhole = !address2 && !city && !state && !zip;
-  return isWhole && address.includes('\n') && addressLines(split).join('\n') !== lines.join('\n')
-    ? { lines }
+  const street = splitLines(address);
+  if (street.length < 2) return split;
+  const hasPlace = city || state || zip;
+
+  if (!address2) {
+    const lines = [name, ...street].filter(Boolean);
+    return hasPlace || addressLines(split).join('\n') === lines.join('\n') ? split : { lines };
+  }
+  // The second address line goes above the city, which may be in the street's own cell.
+  const place = hasPlace
+    ? addressLines({ ...split, name: '', address: '', address2: '' })
+    : cityStateZip.test(street.at(-1)!)
+      ? [street.pop()!]
+      : [];
+  return street.length > 1
+    ? { lines: [name, ...street, address2, ...place].filter(Boolean) }
     : split;
 }
 

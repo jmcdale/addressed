@@ -24,6 +24,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/papaparse": "^5.5.3",
@@ -33,6 +34,7 @@
     "pdfjs-dist": "^6.5.438",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
   }
 }
