@@ -87,7 +87,9 @@ export function PreviewPanel(props: PreviewPanelProps) {
         )}
         {warnings.map((warning) => (
           <p key={warning.type}>
-            {describeProblem(warning)}. <span className={styles.fix}>{describeFix(warning)}</span>
+            {describeProblem(warning)}.{' '}
+            {/* More would push the pager out of the window. The print panel lists every fix. */}
+            {warnings.length <= 2 && <span className={styles.fix}>{describeFix(warning)}</span>}
           </p>
         ))}
       </div>

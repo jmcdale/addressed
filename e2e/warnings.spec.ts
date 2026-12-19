@@ -101,3 +101,19 @@ test('stays calm with many warnings, also on a phone', async ({ page }) => {
   await expect(row(page, /^Household 李 3 /)).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
+
+test('keeps the pager clear of the footer when one recipient has every warning', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const name = 'The Extraordinarily Long-Winded Household 李 '.repeat(3).trim();
+  const household = { address: '12 Sample Street', zip: '' };
+  await openWithStored(page, {
+    mailingList: [person('a', 'The Example Family', household), person('b', name, household)],
+    startPoint: 'b',
+    previewRecipient: 'b',
+  });
+  await expect(count(page, '4 warnings to check')).toBeVisible();
+  await expect(preview(page)).toContainText('above the start point');
+  const pager = (await preview(page).getByRole('button', { name: 'Next' }).boundingBox())!;
+  const footer = (await page.getByRole('contentinfo').boundingBox())!;
+  expect(pager.y + pager.height).toBeLessThanOrEqual(footer.y);
+});
