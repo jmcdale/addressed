@@ -1,7 +1,7 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding: var(--space-5);
   border-radius: var(--radius-large);
   background: var(--card);
@@ -23,18 +23,19 @@
 
 .settings {
   display: grid;
-  gap: var(--space-3);
-  margin: 0;
+  gap: var(--space-1);
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: var(--text-small);
 }
 
+/* One line each, which leaves room for the loading guide. */
 .settings div {
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
 }
 
 .settings dt {
   color: var(--text-muted);
-  font-size: var(--text-small);
 }
 
 .settings dd {
@@ -55,4 +56,9 @@
 
 .test button {
   min-height: 2rem;
+}
+
+/* As one of the steps of setting up the loading guide. */
+.testStep {
+  margin-top: var(--space-2);
 }

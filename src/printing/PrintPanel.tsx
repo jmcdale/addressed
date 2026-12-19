@@ -2,7 +2,9 @@ import { useRef, type ReactNode } from 'react';
 import { Button } from '../app/Button';
 import { describePaper, type Format } from '../core/formats';
 import type { LayoutInput, LayoutResult } from '../core/layout';
+import { loadingGuideKey } from '../core/loadingGuide';
 import type { AddressFont } from '../fonts/openFont';
+import { LoadingGuide } from './LoadingGuide';
 import { TestPrint } from './TestPrint';
 import { SAVE_FAILED, useSavePdf } from './useSavePdf';
 import { WhoPrints, type WhoPrintsProps } from './WhoPrints';
@@ -78,6 +80,24 @@ export function PrintPanel(props: PrintPanelProps) {
       )}
       {warnings}
       <TestPrint layoutInput={layoutInput} font={font} ready={ready && !blocked} />
+      {format && (
+        <LoadingGuide
+          // Changing the format starts again, rather than mixing up two guides.
+          key={loadingGuideKey(format)}
+          format={format}
+          testPrint={
+            <>
+              <TestPrint
+                variant="secondary"
+                layoutInput={layoutInput}
+                font={font}
+                ready={ready && !blocked}
+              />
+              {blocked && <p className={styles.error}>{blocked}</p>}
+            </>
+          }
+        />
+      )}
       <p className={styles.intro}>In your print dialog, choose:</p>
       <dl className={styles.settings}>
         <div>
@@ -85,7 +105,7 @@ export function PrintPanel(props: PrintPanelProps) {
           <dd>Print at Actual size / 100%</dd>
         </div>
         <div>
-          <dt>Paper size</dt>
+          <dt>Paper</dt>
           <dd>
             {format ? describePaper(format) : 'Needs a valid size'}
           </dd>
