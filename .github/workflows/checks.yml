@@ -3,12 +3,15 @@ name: Checks
 on:
   push:
     branches: ['**']
+  pull_request:
 
 permissions:
   contents: read
 
 jobs:
   checks:
+    # Branches in this repo are checked when they're pushed. Only forks need it for pull requests.
+    if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

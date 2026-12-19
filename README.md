@@ -1,10 +1,16 @@
 # Addressed
 
-Turn a list of addresses into print-ready PDFs of envelopes and labels, right in your browser. Your addresses never leave your device.
+Beautifully addressed envelopes and labels, in minutes. Bring your mailing list, see exactly how everything will look, and download one PDF that's ready to print.
 
-In progress: so far it imports a mailing list, lets you fix, search and skip recipients or start partway down, and prints it on envelopes, in a font, size, alignment and ink color you choose. You can also load your own font. See the [product brief](docs/brief.md) for what's planned and [future features](docs/future-features.md) for what comes later.
+**Your addresses never leave your device.** There's no account, no server and no tracking, and it works offline after your first visit.
 
-## Run it
+- **Bring any list:** paste from a spreadsheet, open a CSV file, or paste addresses as they are. Fix, search or skip anyone.
+- **Print on what you have:** A7, A6, A2 and #10 envelopes, your own size, or Avery 5160/8160 labels, including sheets that are partly used.
+- **Make it yours:** eight fonts or your own, with your choice of size, alignment and ink color, and an optional return address.
+- **Get it right the first time:** it warns about missing details, likely duplicates and text that won't fit. One test print shows which way to load your printer.
+- **Pick up where you left off:** after a paper jam, start again from any name. Your list and settings are still there next year.
+
+## Run it yourself
 
 You need Node 22 or later.
 
@@ -35,7 +41,10 @@ To look at a real PDF, run `PDF_OUT=sample.pdf npm test`.
 - `src/import/` turns pasted text or a file into recipients. `importList()` is a pure function that also reports what it detected, and takes the user's corrections.
 - `src/preview/` and `src/pdf/` only draw that result, so they can't disagree.
 - `src/fonts/` reads each font file once, for measuring, previewing and embedding alike. A font is only downloaded once it's chosen. The files are exactly as published, because their licenses restrict changed versions. Fonts the user loads are checked first and kept in IndexedDB. `fontkitFor()` explains why `.otf` fonts need a second font library.
+- `vite-plugin-pwa` stores the whole app on the device for use offline. `useNewVersion()` starts that after the first view, and offers new versions.
 - `src/storage/` remembers things on the device. Each feature declares a section of the stored record in its own file, and uses it through `useRemembered()`. Data kept anywhere else must be added to `clearMyData()`.
+
+The decisions behind it are in the [product brief](docs/brief.md), and ideas for later in [future features](docs/future-features.md).
 
 ## License
 

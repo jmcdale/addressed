@@ -145,6 +145,13 @@
   }
 }
 
+/* Room for a whole address while one is being edited. */
+@media (min-width: 44.01rem) and (max-width: 68rem) {
+  .workspace > :first-child:has(form) {
+    min-height: 38rem;
+  }
+}
+
 @media (max-width: 44rem) {
   .header {
     padding: var(--space-4);
