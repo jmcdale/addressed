@@ -142,7 +142,12 @@
 
   .workspace > :first-child {
     flex: none;
-    max-height: 17rem;
+    max-height: 26rem;
+  }
+
+  /* Room for a whole address while one is being edited. */
+  .workspace > :first-child:has(form) {
+    max-height: 42rem;
   }
 
   .footer {

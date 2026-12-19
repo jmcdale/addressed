@@ -99,6 +99,17 @@ describe('page breaks and the start label', () => {
     expect(pages.flatMap((page) => page.recipientIds)).toEqual(ids(27));
   });
 
+  it('combines with a start point and skips', () => {
+    const list = people(40).map((each) => ({ ...each, skipped: ['r2', 'r6', 'r39'].includes(each.id) }));
+    const { pages } = sheets(list, { startId: 'r5', startLabel: 4 });
+    const labels = pages.map((page) => page.labels!.map(({ recipientId }) => recipientId));
+    const blank = undefined;
+    // Labels 4 to 30 hold 27 of the 34 who are printed: r5, then r7 to r32.
+    expect(labels[0]).toEqual([blank, blank, blank, 'r5', ...ids(32).slice(6)]);
+    expect(labels[1]!.slice(0, 8)).toEqual([...ids(38).slice(32), 'r40', blank]);
+    expect(pages).toHaveLength(2);
+  });
+
   it('does not affect envelopes', () => {
     const { pages } = sheets(people(2), { format: a7, startLabel: 5 });
     expect(pages.map((page) => page.recipientIds)).toEqual([['r1'], ['r2']]);

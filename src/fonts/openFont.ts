@@ -39,15 +39,22 @@ const SVG_COMMANDS: Record<PathCommand['command'], string> = {
 export function openFont(bytes: Uint8Array): AddressFont {
   const font = fontkit.create(bytes);
   const glyphsOf = (text: string) => font.layout(text, plainText()).glyphs;
+  // Measuring is slow, and every key press lays out the whole mailing list again.
+  const measured = new Map<string, number>();
+  const unitsWide = (text: string) => {
+    let units = measured.get(text);
+    if (units === undefined) {
+      units = glyphsOf(text).reduce((sum, glyph) => sum + glyph.advanceWidth, 0);
+      measured.set(text, units);
+    }
+    return units;
+  };
 
   return {
     bytes,
     ascent: (size) => (font.ascent * size) / font.unitsPerEm,
     descent: (size) => (-font.descent * size) / font.unitsPerEm,
-    widthOfText(text, size) {
-      const units = glyphsOf(text).reduce((sum, glyph) => sum + glyph.advanceWidth, 0);
-      return (units * size) / font.unitsPerEm;
-    },
+    widthOfText: (text, size) => (unitsWide(text) * size) / font.unitsPerEm,
     outline(text, size) {
       const scale = size / font.unitsPerEm;
       let pen = 0;

@@ -18,7 +18,16 @@ export interface ReadyMadeLines {
 export type Address = SeparateFields | ReadyMadeLines;
 
 /** One person or household on the mailing list. */
-export type Recipient = Address & { id: string };
+export type Recipient = Address & {
+  id: string;
+  /** Stays on the list, but isn't printed. */
+  skipped?: boolean;
+};
+
+/** What to call a recipient in the app: the first line of their address. */
+export function recipientName(address: Address): string {
+  return addressLines(address)[0] ?? 'Unnamed recipient';
+}
 
 /** The lines to print for a recipient, without blank ones. */
 export function addressLines(address: Address): string[] {

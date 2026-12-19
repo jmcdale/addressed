@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { includedRecipients } from '../core/inclusion';
 import { layout } from '../core/layout';
 import type { Recipient } from '../core/recipient';
 import { returnAddressLines } from '../core/returnAddress';
@@ -11,13 +12,15 @@ import { rememberedLabelSheet } from '../format/rememberedLabelSheet';
 import { rememberedReturnAddress } from '../format/rememberedReturnAddress';
 import { ReturnAddressPanel } from '../format/ReturnAddressPanel';
 import { ImportAddresses } from '../import/ImportAddresses';
-import { MailingListPanel } from '../mailing-list/MailingListPanel';
-import { rememberedMailingList } from '../mailing-list/rememberedList';
+import { MailingListPanel, type MailingListHandle } from '../mailing-list/MailingListPanel';
+import { rememberedMailingList, rememberedStartPoint } from '../mailing-list/rememberedList';
 import { sampleRecipients } from '../mailing-list/sampleRecipients';
 import { NoPreview } from '../preview/NoPreview';
+import { NotPrinted } from '../preview/NotPrinted';
 import { PreviewPanel } from '../preview/PreviewPanel';
 import { rememberedPreviewRecipient } from '../preview/rememberedRecipient';
 import { PrintPanel } from '../printing/PrintPanel';
+import { describeNobody } from '../printing/WhoPrints';
 import { useRemembered, useSavingWorks } from '../storage/remembered';
 import { rememberedStyles } from '../style/rememberedStyle';
 import { StylePanel } from '../style/StylePanel';
@@ -28,6 +31,7 @@ import styles from './App.module.css';
 
 export function App() {
   const [mailingList, setMailingList] = useRemembered(rememberedMailingList);
+  const [startId, setStartId] = useRemembered(rememberedStartPoint);
   const [previewId, setPreviewId] = useRemembered(rememberedPreviewRecipient);
   const [importing, setImporting] = useState(false);
   const [formatChoice, setFormatChoice] = useRemembered(rememberedFormat);
@@ -35,7 +39,8 @@ export function App() {
   const [labelSheet, setLabelSheet] = useRemembered(rememberedLabelSheet);
   const savingWorks = useSavingWorks();
   // What was stored may no longer match the list.
-  const selectedId = mailingList.some(({ id }) => id === previewId) ? previewId : mailingList[0]?.id;
+  const selected = mailingList.find(({ id }) => id === previewId) ?? mailingList[0];
+  const selectedId = selected?.id;
   const format = useMemo(() => chosenFormat(formatChoice), [formatChoice]);
   const styleKind: StyleKind = format?.kind ?? 'envelope';
   const [style, setStyle] = useRemembered(rememberedStyles[styleKind]);
@@ -49,6 +54,7 @@ export function App() {
       format &&
       layout({
         recipients: mailingList,
+        startId,
         format,
         style,
         font,
@@ -56,21 +62,34 @@ export function App() {
         labelContent: labelSheet.content,
         startLabel: labelSheet.startLabel,
       }),
-    [mailingList, format, style, font, returnAddress, labelSheet],
+    [mailingList, startId, format, style, font, returnAddress, labelSheet],
   );
 
   const pages = result?.pages ?? [];
   const selectedPage = pages.findIndex((page) => page.recipientIds.some((id) => id === selectedId));
-  const pageIndex = Math.max(selectedPage, 0);
+  const showPage = (index: number) => setPreviewId(pages[index]?.recipientIds[0]);
 
   const onLabels = format?.kind === 'labelSheet';
   const returnAddressLabels = onLabels && labelSheet.content === 'returnAddress';
   const needsReturnAddress = returnAddressLabels && returnAddressLines(returnAddress).length === 0;
+  const nobody = !returnAddressLabels && includedRecipients(mailingList, startId).length === 0;
   const blocked = !format
     ? 'Correct the envelope size to download.'
     : needsReturnAddress
       ? 'Enter your return address to download.'
-      : undefined;
+      : nobody
+        ? describeNobody(mailingList)
+        : undefined;
+  // Someone who is left out has no envelope to show, but a sheet is still worth seeing.
+  const notPrinted = selectedPage === -1 && (nobody || format?.kind === 'envelope');
+
+  /** The first page after the selected recipient's place in the list, or else the last. */
+  function nearestPage() {
+    const position = mailingList.findIndex(({ id }) => id === selectedId);
+    const after = new Set(mailingList.slice(position).map(({ id }) => id));
+    const next = pages.findIndex((page) => page.recipientIds.some((id) => after.has(id)));
+    return next === -1 ? pages.length - 1 : next;
+  }
 
   function changeStartLabel(startLabel: number) {
     setLabelSheet({ ...labelSheet, startLabel });
@@ -79,9 +98,11 @@ export function App() {
   }
 
   const returnAddressField = useRef<HTMLTextAreaElement>(null);
+  const list = useRef<MailingListHandle>(null);
   const main = useRef<HTMLElement>(null);
   function replaceMailingList(recipients: Recipient[]) {
     setMailingList(recipients);
+    setStartId(undefined);
     setPreviewId(recipients[0]?.id);
     // The button that was pressed is about to disappear, so move focus somewhere sensible.
     main.current?.focus();
@@ -119,9 +140,16 @@ export function App() {
         ) : (
           <div className={styles.workspace}>
             <MailingListPanel
+              // A new list starts without the search that was used on the old one.
+              key={mailingList[0]?.id}
+              ref={list}
               mailingList={mailingList}
+              startId={startId}
+              printing={!returnAddressLabels}
               selectedId={selectedId}
               onSelect={setPreviewId}
+              onChange={setMailingList}
+              onStartFrom={setStartId}
               onImport={() => setImporting(true)}
             />
             {needsReturnAddress ? (
@@ -131,12 +159,20 @@ export function App() {
                   Enter your return address
                 </Button>
               </NoPreview>
+            ) : result && selected && notPrinted ? (
+              <NotPrinted
+                recipient={selected}
+                mailingList={mailingList}
+                startId={startId}
+                layout={result}
+                onPageChange={showPage}
+              />
             ) : result && font ? (
               <PreviewPanel
                 layout={result}
                 font={font}
-                pageIndex={pageIndex}
-                onPageChange={(index) => setPreviewId(pages[index]?.recipientIds[0])}
+                pageIndex={selectedPage === -1 ? nearestPage() : selectedPage}
+                onPageChange={showPage}
                 selectedId={selectedId}
                 startLabel={labelSheet.startLabel}
                 onStartLabelChange={changeStartLabel}
@@ -180,6 +216,18 @@ export function App() {
                   format={format}
                   ready={fontStatus === 'ready'}
                   blocked={blocked}
+                  // A sheet of the return address has nobody from the list on it.
+                  who={
+                    returnAddressLabels
+                      ? undefined
+                      : {
+                          mailingList,
+                          startId,
+                          showCount: !onLabels,
+                          onReveal: (id) => list.current?.reveal(id),
+                          onBackToEveryone: () => setStartId(undefined),
+                        }
+                  }
                 />
               )}
             </div>

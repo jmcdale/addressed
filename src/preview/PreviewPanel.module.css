@@ -86,6 +86,14 @@
   text-wrap: balance;
 }
 
+.notPrinted {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: var(--text-large);
+}
+
 /* Two lines tall at most, so that choosing a label doesn't move the sheet under the pointer. */
 .startLabel {
   display: flex;

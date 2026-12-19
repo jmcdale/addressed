@@ -27,6 +27,7 @@ function parse(text: string, delimiter: string, quoteChar: string) {
 }
 
 function readCell(cell: string): string {
-  // ="00123" is a common trick to make Excel keep the leading zeros.
-  return cell.trim().replace(/^="(.*)"$/, '$1');
+  // ="00123" is a common trick to make Excel keep the leading zeros. "Export CSV" uses it too.
+  const [, text] = /^="((?:[^"]|"")*)"$/.exec(cell.trim()) ?? [];
+  return text === undefined ? cell.trim() : text.replaceAll('""', '"').trim();
 }

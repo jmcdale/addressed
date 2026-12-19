@@ -1,0 +1,138 @@
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  border-radius: var(--radius);
+  transition: background var(--quick);
+}
+
+.row:hover {
+  background: var(--paper);
+}
+
+.row[data-selected] {
+  background: var(--ink-wash);
+  box-shadow: inset 3px 0 var(--ink);
+}
+
+/* The whole corner of the row can be pressed, not just the box. */
+.check {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.95rem;
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: inherit;
+}
+
+.select {
+  min-width: 0;
+  padding: var(--space-3) var(--space-3) var(--space-3) 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+}
+
+.select:focus-visible {
+  outline-offset: -3px;
+}
+
+.name,
+.address {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.row[data-selected] .name {
+  white-space: normal;
+}
+
+.address {
+  min-height: 1.3125rem;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+
+/* Left out of the PDF, for either reason. Still dark enough to read comfortably. */
+.item[data-left-out] .name {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.item[data-left-out] .check input {
+  accent-color: var(--line-strong);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-4);
+  font-size: var(--text-small);
+}
+
+.row[data-selected] .actions {
+  grid-column: 2;
+  margin-top: calc(var(--space-2) * -1);
+  padding-bottom: var(--space-2);
+}
+
+/*
+ * Every row has the actions. To keep the list calm they only show on the selected row, and over
+ * the end of any other row while they have keyboard focus. Not while a row is pointed at: they
+ * would appear under a pointer that is about to select the row.
+ */
+.row:not([data-selected]) .actions {
+  position: absolute;
+  right: 0;
+  bottom: 0.4rem;
+  padding: 0 var(--space-3) 0 var(--space-5);
+  background: linear-gradient(to right, transparent, var(--paper) var(--space-5));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.row:not([data-selected]) .actions:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.editor {
+  grid-column: 1 / -1;
+}
+
+.start {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.start::after {
+  flex: 1;
+  border-top: 2px solid;
+  content: '';
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

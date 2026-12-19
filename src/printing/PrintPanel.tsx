@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '../app/Button';
 import { describePaper, type Format } from '../core/formats';
 import type { LayoutResult } from '../core/layout';
 import type { AddressFont } from '../fonts/openFont';
 import { savePdf } from './savePdf';
+import { WhoPrints, type WhoPrintsProps } from './WhoPrints';
 import styles from './PrintPanel.module.css';
 
 interface PrintPanelProps {
@@ -15,6 +16,8 @@ interface PrintPanelProps {
   ready: boolean;
   /** Why there is nothing to print, with what to do about it. */
   blocked?: string;
+  /** Missing when nobody from the mailing list is printed. */
+  who?: WhoPrintsProps;
 }
 
 /** Such as "35 labels on 2 sheets". Blank labels don't count. */
@@ -23,7 +26,8 @@ function describeLabelCount({ pages }: LayoutResult): string {
   return `${labels} ${labels === 1 ? 'label' : 'labels'} on ${pages.length} ${pages.length === 1 ? 'sheet' : 'sheets'}`;
 }
 
-export function PrintPanel({ layout, font, format, ready, blocked }: PrintPanelProps) {
+export function PrintPanel({ layout, font, format, ready, blocked, who }: PrintPanelProps) {
+  const downloadButton = useRef<HTMLButtonElement>(null);
   const [status, setStatus] = useState<'idle' | 'working' | 'failed'>('idle');
 
   async function download() {
@@ -40,7 +44,18 @@ export function PrintPanel({ layout, font, format, ready, blocked }: PrintPanelP
   return (
     <section className={styles.panel} aria-labelledby="print-heading">
       <h2 id="print-heading">Print</h2>
+      {who && (
+        <WhoPrints
+          {...who}
+          onBackToEveryone={() => {
+            who.onBackToEveryone();
+            // The button that was pressed is about to disappear.
+            downloadButton.current?.focus();
+          }}
+        />
+      )}
       <Button
+        ref={downloadButton}
         variant="primary"
         aria-disabled={!ready || status === 'working' || !!blocked}
         aria-describedby={blocked ? 'print-blocked' : undefined}

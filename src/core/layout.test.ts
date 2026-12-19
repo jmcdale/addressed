@@ -76,6 +76,45 @@ describe('layout of an A7 envelope', () => {
   });
 });
 
+describe('who is printed', () => {
+  const list = [
+    recipient('a'),
+    recipient('b', { skipped: true }),
+    recipient('c'),
+    recipient('d', { skipped: true }),
+    recipient('e'),
+  ];
+  const printed = (recipients: Recipient[], startId?: string) =>
+    layout({ ...input(recipients), startId }).pages.flatMap((page) => page.recipientIds);
+
+  it('leaves out skipped recipients', () => {
+    expect(printed(list)).toEqual(['a', 'c', 'e']);
+  });
+
+  it.each([
+    ['c', ['c', 'e']],
+    ['d', ['e']],
+    ['a', ['a', 'c', 'e']],
+  ])('starting from %s, leaves out everyone above and still applies skips', (startId, expected) => {
+    expect(printed(list, startId)).toEqual(expected);
+  });
+
+  it('prints everyone who isn’t skipped when the start point is no longer on the list', () => {
+    expect(printed(list, 'gone')).toEqual(['a', 'c', 'e']);
+  });
+
+  it('has no pages when everyone from the start point on is skipped', () => {
+    expect(printed(list.slice(0, 4), 'd')).toEqual([]);
+  });
+
+  it('only warns about recipients who are printed', () => {
+    const long = { name: 'W'.repeat(100) };
+    const recipients = [recipient('a', long), recipient('b', { ...long, skipped: true }), recipient('c', long)];
+    const { warnings } = layout({ ...input(recipients), startId: 'b' });
+    expect(warnings.map(({ recipientId }) => recipientId)).toEqual(['c']);
+  });
+});
+
 describe('style of the address text', () => {
   it('gives every line the ink color', () => {
     const { pages } = layout({ ...input([recipient('a')]), style: { ...style, color: '#1f3b6d' } });
