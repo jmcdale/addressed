@@ -1,4 +1,4 @@
-import { cityStateZip, stateAndMaybeZip, wholeAddress, zipOnly } from './patterns';
+import { cityStateZip, stateAndMaybeZip, wholeAddress, zipOnly } from '../core/addressPatterns';
 import type { Row } from './parseColumns';
 
 /** What a column holds. Columns with the same use are joined. */
@@ -33,7 +33,7 @@ const knownHeaders: Record<Meaning, string> = {
   lines: 'line|lines|full address|mailing label|address block',
 };
 
-const meanings = new Map(
+const knownMeanings = new Map(
   (Object.keys(knownHeaders) as Meaning[]).flatMap((meaning) =>
     knownHeaders[meaning].split('|').map((header) => [header, meaning] as const),
   ),
@@ -43,15 +43,40 @@ const meanings = new Map(
 const headerPrefix =
   /^(?:(?:mailing|home|shipping|delivery|postal|recipient|guest|contact|current) )?(?:address (?:1 )?(?=\D))?/;
 
-function meaningOf(header: string): Meaning | undefined {
-  const words = header
+function wordsOf(header: string): string {
+  return header
     .toLowerCase()
     .replace(/\(s\)/g, '')
     .replace(/[^\p{L}\d]+/gu, ' ')
     .trim();
+}
+
+function meaningOf(header: string): Meaning | undefined {
+  const words = wordsOf(header);
   const withoutPrefix = words.replace(headerPrefix, '');
   if (/^line ?\d+$/.test(withoutPrefix)) return 'lines';
-  return meanings.get(words) ?? meanings.get(withoutPrefix);
+  return knownMeanings.get(words) ?? knownMeanings.get(withoutPrefix);
+}
+
+/**
+ * What each header means beside the others. "St" is the street if another column holds the state, or
+ * if that's what is in it. "County" is only printed where there is no state.
+ */
+function meaningsOf(headers: string[], contents: string[][]): (Meaning | undefined)[] {
+  const found = headers.map(meaningOf);
+  const named = headers.map((header) => wordsOf(header).replace(headerPrefix, ''));
+  const isState = (column: number) => found[column] === 'state';
+  const others = (...names: string[]) =>
+    found.some((_, column) => isState(column) && !names.includes(named[column]!));
+
+  return found.map((meaning, column) => {
+    if (!isState(column)) return meaning;
+    if (named[column] === 'st') {
+      const isStreet = others('st', 'county') || mostly(contents[column] ?? [], looksLikeStreet);
+      return isStreet ? 'address' : 'state';
+    }
+    return named[column] === 'county' && others('county') ? undefined : 'state';
+  });
 }
 
 /** Where a column belongs among the parts of a name. Lower comes first. */
@@ -85,11 +110,10 @@ function isTitleAbove(rows: Row[]): boolean {
 
 /** Decides what each column holds, from its header and then from what's in it. */
 export function detectUses(headers: string[] | undefined, rows: Row[], width: number): ColumnUse[] {
-  const uses: ColumnUse[] = Array.from({ length: width }, (_, column) =>
-    useFromHeader(headers ?? [], column),
-  );
+  const contents = Array.from({ length: width }, (_, column) => cellsOf(rows, column));
+  const meanings = meaningsOf(headers ?? [], contents);
+  const uses = contents.map((_, column) => useFromMeaning(meanings, column));
   const has = (...wanted: ColumnUse[]) => wanted.some((use) => uses.includes(use));
-  const contents = uses.map((_, column) => cellsOf(rows, column));
   /** Gives a use to the columns that don't have one yet. */
   const assign = (use: ColumnUse, columns: number[]) => {
     for (const column of columns) uses[column] = use;
@@ -149,8 +173,7 @@ export function detectUses(headers: string[] | undefined, rows: Row[], width: nu
   return uses;
 }
 
-function useFromHeader(headers: string[], column: number): ColumnUse {
-  const all = headers.map(meaningOf);
+function useFromMeaning(all: (Meaning | undefined)[], column: number): ColumnUse {
   const meaning = all[column];
   if (!meaning) return 'ignore';
   const repeated = all.indexOf(meaning) < column;

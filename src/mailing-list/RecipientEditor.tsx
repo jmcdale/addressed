@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ChangeEvent } from 'react';
 import { Button } from '../app/Button';
+import { cleanText } from '../core/cleanText';
 import type { Recipient, SeparateFields } from '../core/recipient';
-import { cleanText } from '../import/cleanText';
 import styles from './RecipientEditor.module.css';
 
 interface RecipientEditorProps {

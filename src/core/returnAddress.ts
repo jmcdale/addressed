@@ -1,4 +1,4 @@
-import { cleanText } from '../import/cleanText';
+import { cleanText } from './cleanText';
 import type { Box, FontMetrics, LayoutInput, LayoutPage, LayoutResult, PositionedText } from './layout';
 import { drawnWidth, placeLine, unsupportedCharacters } from './missingCharacters';
 import type { LayoutWarning } from './warnings';

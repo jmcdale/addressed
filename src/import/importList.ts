@@ -1,9 +1,10 @@
+import { cityStateZip, stateAndMaybeZip, wholeAddress, zipOnly } from '../core/addressPatterns';
+import { cleanText } from '../core/cleanText';
 import { addressLines, type Address, type SeparateFields } from '../core/recipient';
 import { isExportHeader } from '../mailing-list/exportCsv';
-import { cleanText } from './cleanText';
 import { detectHeaderRow, detectUses, namePosition, type ColumnUse } from './detectColumns';
 import { parseColumns, type Row } from './parseColumns';
-import { cityStateZip, stateAndMaybeZip, wholeAddress, zipOnly } from './patterns';
+import { maxAddressLines } from './repairQuotes';
 
 /** Where the user disagrees with what was detected. Anything left out is detected. */
 export interface Corrections {
@@ -41,8 +42,6 @@ export interface ImportResult {
 
 const sampleCount = 3;
 const rowsToChooseFrom = 5;
-/** More than any address should need. */
-const maxBlockLines = 8;
 
 /** Turns pasted text or a file's contents into recipients, and says how it did so. */
 export function importList(text: string, corrections: Corrections = {}): ImportResult {
@@ -72,13 +71,13 @@ function hasAddresses({ recipients, headerRow, rows }: ImportResult): boolean {
 
 function detectKind(text: string): { kind: ListKind; delimiter: string } {
   const exported = [',', '\t', ';', '|'].find((delimiter) =>
-    isExportHeader(parseColumns(text, delimiter)[0]?.cells ?? []),
+    isExportHeader(parseColumns(text, delimiter).rows[0]?.cells ?? []),
   );
   if (exported) return { kind: 'columns', delimiter: exported };
 
   const candidates = ['\t', ';', '|', ',']
     .map((delimiter) => {
-      const rows = parseColumns(text, delimiter);
+      const { rows } = parseColumns(text, delimiter);
       const widths = rows.map(({ cells }) => cells.length);
       const atLeast = (width: number) => widths.filter((w) => w >= width).length / widths.length;
       const typical = widths.toSorted((a, b) => a - b)[Math.floor(widths.length / 2)] ?? 0;
@@ -103,7 +102,7 @@ function detectKind(text: string): { kind: ListKind; delimiter: string } {
   }
 
   // A single column has no delimiter to go by, but a cell of several lines is in quotes.
-  const single = parseColumns(text, '\t');
+  const { rows: single } = parseColumns(text, '\t');
   const isColumn =
     single.some(({ cells }) => cells.some((cell) => cell.includes('\n'))) ||
     detectHeaderRow(single) === 0;
@@ -112,7 +111,7 @@ function detectKind(text: string): { kind: ListKind; delimiter: string } {
 
 function looksLikeBlocks(text: string): boolean {
   const blocks = splitBlocks(text);
-  const sizesFit = blocks.every(({ length }) => length > 1 && length <= maxBlockLines);
+  const sizesFit = blocks.every(({ length }) => length > 1 && length <= maxAddressLines);
   const endsLikeBlock = cityStateZip.test(blocks[0]?.at(-1) ?? '');
   return sizesFit && (blocks.length > 1 || endsLikeBlock);
 }
@@ -130,7 +129,7 @@ function splitLines(text: string): string[] {
 
 function importBlocks(text: string): ImportResult {
   const recipients = splitBlocks(text).map((lines) => ({ lines }));
-  const long = recipients.filter(({ lines }) => lines.length > maxBlockLines);
+  const long = recipients.filter(({ lines }) => lines.length > maxAddressLines);
   return {
     kind: 'blocks',
     delimiter: '',
@@ -146,7 +145,7 @@ function importBlocks(text: string): ImportResult {
 }
 
 function importColumns(text: string, delimiter: string, corrections: Corrections): ImportResult {
-  const parsed = parseColumns(text, delimiter);
+  const { rows: parsed, unclearRows } = parseColumns(text, delimiter);
   const headerRow =
     corrections.headerRow === undefined ? detectHeaderRow(parsed) : corrections.headerRow;
   const rows = headerRow === null ? alignEnds(parsed) : parsed;
@@ -176,6 +175,7 @@ function importColumns(text: string, delimiter: string, corrections: Corrections
         : `The ${headerRow} rows above the header row are left out.`,
     );
   }
+  if (unclearRows.length > 0) warnings.push(describeUnclearRows(unclearRows));
   if (empty.length > 0) warnings.push(describeEmptyRows(empty.map(({ row }) => row.number)));
 
   return {
@@ -204,11 +204,22 @@ function alignEnds(rows: Row[]): Row[] {
   });
 }
 
+function describeUnclearRows(numbers: number[]): string {
+  const problem = 'a quotation mark that makes it unclear where a cell ends';
+  if (numbers.length === 1) {
+    return `Row ${numbers[0]} has ${problem}. Check that address, or remove the mark and import again.`;
+  }
+  return `${numbers.length} rows have ${problem}: ${listRows(numbers)}. Check those addresses, or remove the marks and import again.`;
+}
+
 function describeEmptyRows(numbers: number[]): string {
   const reason = 'nothing in the columns you’re using';
   if (numbers.length === 1) return `Row ${numbers[0]} has ${reason}, so it’s left out.`;
-  const listed = numbers.slice(0, 5).join(', ') + (numbers.length > 5 ? ' and others' : '');
-  return `${numbers.length} rows have ${reason}, so they’re left out: ${listed}.`;
+  return `${numbers.length} rows have ${reason}, so they’re left out: ${listRows(numbers)}.`;
+}
+
+function listRows(numbers: number[]): string {
+  return numbers.slice(0, 5).join(', ') + (numbers.length > 5 ? ' and others' : '');
 }
 
 function readRow({ cells }: Row, columns: Column[], exported: boolean): Address {
