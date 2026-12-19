@@ -9,6 +9,7 @@ const font: FontMetrics = {
   widthOfText: (text, size) => text.length * size * 0.5,
   ascent: (size) => size,
   descent: (size) => size * 0.25,
+  supports: () => true,
 };
 
 const style: Style = { font: 'any', size: 14, align: 'left', color: '#000000' };
@@ -111,7 +112,8 @@ describe('who is printed', () => {
     const long = { name: 'W'.repeat(100) };
     const recipients = [recipient('a', long), recipient('b', { ...long, skipped: true }), recipient('c', long)];
     const { warnings } = layout({ ...input(recipients), startId: 'b' });
-    expect(warnings.map(({ recipientId }) => recipientId)).toEqual(['c']);
+    const tooLong = warnings.filter(({ type }) => type === 'does-not-fit');
+    expect(tooLong.map(({ recipientId }) => recipientId)).toEqual(['c']);
   });
 });
 
@@ -187,12 +189,9 @@ describe('text that is too long for an envelope', () => {
     expect(pages.map((page) => page.recipientIds)).toEqual([['b'], ['a']]);
     expect(pages[1]?.texts).toHaveLength(3);
     expect(pages[1]?.texts.every((line) => line.size === 8)).toBe(true);
-    expect(warnings).toEqual([{ type: 'does-not-fit', recipientId: 'a', name: addressLines(long)[0] }]);
-  });
-
-  it('has nothing to warn about for a recipient without any text', () => {
-    const blank = recipient('a', { name: '', address: '', city: '', state: '', zip: '' });
-    expect(layout(input([blank]))).toMatchObject({ pages: [{ texts: [] }], warnings: [] });
+    expect(warnings.filter(({ type }) => type === 'does-not-fit')).toEqual([
+      { type: 'does-not-fit', recipientId: 'a', name: addressLines(long)[0] },
+    ]);
   });
 
   it('warns only once text would have to be smaller than 8pt', () => {

@@ -5,6 +5,9 @@ import { addressLines, type Recipient } from './recipient';
 import { withReturnAddress } from './returnAddress';
 import { setLines, type TextArea } from './setLines';
 import type { Style } from './style';
+import { withRecipientWarnings, type LayoutWarning } from './warnings';
+
+export type { LayoutWarning };
 
 /** All the layout needs to know about a font. Read it from the font file, never from the browser. */
 export interface FontMetrics {
@@ -14,6 +17,8 @@ export interface FontMetrics {
   ascent(size: number): number;
   /** How far letters reach below the baseline, as a positive number proportional to the size. */
   descent(size: number): number;
+  /** Whether the font can draw this, which is one character as a person would count them. */
+  supports(character: string): boolean;
 }
 
 export type LabelSheetContent = 'recipients' | 'returnAddress';
@@ -52,14 +57,26 @@ export interface PositionedText {
   width: number;
   /** As #rrggbb. */
   color: string;
-  /** Anything outside this is cut off, so that a label never prints on its neighbors. */
+  /** Anything outside this is cut off, so that it never prints on something else. */
   clip?: Box;
+  /**
+   * Only if the font lacks some of the characters: what to draw instead of `text`, which is the
+   * text in between and a box for each missing character. Measured from `x` and `y`.
+   */
+  runs?: TextRun[];
+  boxes?: MissingCharacterBox[];
 }
 
-/** A problem with an address, which is still printed. `name` is its first line. */
-export type LayoutWarning =
-  | { type: 'does-not-fit'; recipientId: string; name: string }
-  | { type: 'return-address-does-not-fit'; recipientId?: undefined; name: string };
+/** Text on the same baseline as its line. */
+export interface TextRun {
+  text: string;
+  x: number;
+}
+
+/** An outline in the color of the text. The app draws it, since some fonts have nothing to show. */
+export interface MissingCharacterBox extends Box {
+  lineWidth: number;
+}
 
 /** One label on a sheet. */
 export interface LayoutLabel {
@@ -98,7 +115,10 @@ const ENVELOPE_MARGIN = 0.25 * POINTS_PER_INCH;
 export function layout(input: LayoutInput): LayoutResult {
   // Before anything is put on pages, so that every kind of format prints the same recipients.
   const recipients = includedRecipients(input.recipients, input.startId);
-  return withReturnAddress(layoutRecipients({ ...input, recipients }), input);
+  return withReturnAddress(
+    withRecipientWarnings(layoutRecipients({ ...input, recipients }), input, recipients),
+    input,
+  );
 }
 
 function layoutRecipients(input: LayoutInput): LayoutResult {

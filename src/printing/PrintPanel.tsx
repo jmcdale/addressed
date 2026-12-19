@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Button } from '../app/Button';
 import { describePaper, type Format } from '../core/formats';
 import type { LayoutResult } from '../core/layout';
@@ -18,6 +18,8 @@ interface PrintPanelProps {
   blocked?: string;
   /** Missing when nobody from the mailing list is printed. */
   who?: WhoPrintsProps;
+  /** What to check before printing, if anything. */
+  warnings?: ReactNode;
 }
 
 /** Such as "35 labels on 2 sheets". Blank labels don't count. */
@@ -26,7 +28,8 @@ function describeLabelCount({ pages }: LayoutResult): string {
   return `${labels} ${labels === 1 ? 'label' : 'labels'} on ${pages.length} ${pages.length === 1 ? 'sheet' : 'sheets'}`;
 }
 
-export function PrintPanel({ layout, font, format, ready, blocked, who }: PrintPanelProps) {
+export function PrintPanel(props: PrintPanelProps) {
+  const { layout, font, format, ready, blocked, who, warnings } = props;
   const downloadButton = useRef<HTMLButtonElement>(null);
   const [status, setStatus] = useState<'idle' | 'working' | 'failed'>('idle');
 
@@ -76,6 +79,7 @@ export function PrintPanel({ layout, font, format, ready, blocked, who }: PrintP
       {layout && format?.kind === 'labelSheet' && !blocked && (
         <p className={styles.count}>{describeLabelCount(layout)}</p>
       )}
+      {warnings}
       <p className={styles.intro}>In your print dialog, choose:</p>
       <dl className={styles.settings}>
         <div>

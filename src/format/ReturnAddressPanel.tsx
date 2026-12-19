@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 import styles from './FormatPanel.module.css';
 
 interface ReturnAddressPanelProps {
@@ -8,9 +8,12 @@ interface ReturnAddressPanelProps {
   /** Says where it's printed, and whether it's needed. */
   hint: string;
   onChange: (returnAddress: string) => void;
+  /** What is wrong with it, if anything. */
+  children?: ReactNode;
 }
 
-export function ReturnAddressPanel({ ref, returnAddress, hint, onChange }: ReturnAddressPanelProps) {
+export function ReturnAddressPanel(props: ReturnAddressPanelProps) {
+  const { ref, returnAddress, hint, onChange, children } = props;
   return (
     <section className={styles.panel} aria-labelledby="return-address-heading">
       <h2 id="return-address-heading">Return address</h2>
@@ -21,12 +24,15 @@ export function ReturnAddressPanel({ ref, returnAddress, hint, onChange }: Retur
           id="return-address"
           rows={3}
           value={returnAddress}
-          aria-describedby="return-address-hint"
+          aria-describedby="return-address-hint return-address-warnings"
           onChange={(event) => onChange(event.target.value)}
         />
         <p id="return-address-hint" className={styles.hint}>
           {hint}
         </p>
+        <div id="return-address-warnings" aria-live="polite">
+          {children}
+        </div>
       </div>
     </section>
   );

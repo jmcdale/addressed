@@ -21,6 +21,8 @@ interface RecipientRowProps {
   isStart: boolean;
   /** Above the start point, so left out. */
   above: boolean;
+  /** Has a warning. The preview says what it is. */
+  warned: boolean;
   actions: RowActions;
 }
 
@@ -28,7 +30,7 @@ interface RecipientRowProps {
 export const rowButtonId = (recipientId: string) => `recipient-${recipientId}`;
 
 export const RecipientRow = memo(function RecipientRow(props: RecipientRowProps) {
-  const { recipient, selected, editing, isStart, above, actions } = props;
+  const { recipient, selected, editing, isStart, above, warned, actions } = props;
   const { id, skipped = false } = recipient;
   const name = recipientName(recipient);
   const editButton = useRef<HTMLButtonElement>(null);
@@ -63,6 +65,11 @@ export const RecipientRow = memo(function RecipientRow(props: RecipientRowProps)
           onClick={() => actions.select(id)}
         >
           <span className={styles.name}>{name}</span>
+          {warned && (
+            <span className={styles.warned} title="Has a warning">
+              <span className={styles.hidden}> (has a warning) </span>
+            </span>
+          )}
           <span className={styles.address}>{addressLines(recipient).slice(1).join(', ')}</span>
           {(above || skipped) && (
             <span className={styles.hidden}>{skipped ? ' (skipped)' : ' (above the start)'}</span>

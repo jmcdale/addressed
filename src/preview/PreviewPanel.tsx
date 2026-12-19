@@ -3,6 +3,7 @@ import { Button } from '../app/Button';
 import type { LayoutResult } from '../core/layout';
 import type { AddressFont } from '../fonts/openFont';
 import { Envelope } from './Envelope';
+import { describeFix, describeProblem } from '../warnings/describeWarning';
 import { LabelSheet } from './LabelSheet';
 import { PagePreview } from './PagePreview';
 import styles from './PreviewPanel.module.css';
@@ -24,8 +25,12 @@ export function PreviewPanel(props: PreviewPanelProps) {
   const page = layout.pages[pageIndex];
   if (!page) return null;
 
+  // Only about the selected recipient, as a sheet may have many more. The print panel lists them all.
   const warnings = layout.warnings.filter(
-    ({ recipientId }) => recipientId === undefined || page.recipientIds.includes(recipientId),
+    (warning) =>
+      warning.recipientId !== undefined &&
+      warning.recipientId === selectedId &&
+      page.recipientIds.includes(warning.recipientId),
   );
   const isFirst = pageIndex === 0;
   const isLast = pageIndex === count - 1;
@@ -72,11 +77,12 @@ export function PreviewPanel(props: PreviewPanelProps) {
         </div>
       )}
       <div aria-live="polite" className={styles.warnings}>
+        {warnings[0] && (
+          <strong className={styles.name}>{warnings[0].name || 'Unnamed recipient'}</strong>
+        )}
         {warnings.map((warning) => (
-          <p key={warning.recipientId ?? warning.type}>
-            <strong className={styles.name}>{warning.name}</strong>
-            This address doesn’t fit, even at 8 pt, and may be cut off when printed. Shorten it, or
-            choose a narrower font.
+          <p key={warning.type}>
+            {describeProblem(warning)}. {describeFix(warning)}
           </p>
         ))}
       </div>
