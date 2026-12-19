@@ -2,7 +2,7 @@
 
 Turn a list of addresses into print-ready PDFs of envelopes and labels, right in your browser. Your addresses never leave your device.
 
-In progress: so far it prints sample addresses on A7 envelopes, in a font, size, alignment and ink color you choose. See the [product brief](docs/brief.md) for what's planned and [future features](docs/future-features.md) for what comes later.
+In progress: so far it imports a mailing list and prints it on envelopes, in a font, size, alignment and ink color you choose. See the [product brief](docs/brief.md) for what's planned and [future features](docs/future-features.md) for what comes later.
 
 ## Run it
 
@@ -20,7 +20,7 @@ Then open the address it prints, which ends in `/addressed/`.
 | Command | What it does |
 |---|---|
 | `npm run typecheck` | Checks types |
-| `npm test` | Runs the layout and real-PDF tests |
+| `npm test` | Runs the layout, import and real-PDF tests |
 | `npm run build` | Builds the static site into `dist/`, to be served under `/addressed/` |
 | `npm run preview` | Serves the last build |
 | `npm run e2e` | Builds the app and tests it in Chromium. Run `npx playwright install chromium` once first |
@@ -32,6 +32,7 @@ To look at a real PDF, run `PDF_OUT=sample.pdf npm test`.
 ## How it fits together
 
 - `src/core/` decides what is printed where. `layout()` is a pure function that returns pages of positioned text, in points from the bottom left.
+- `src/import/` turns pasted text or a file into recipients. `importList()` is a pure function that also reports what it detected, and takes the user's corrections.
 - `src/preview/` and `src/pdf/` only draw that result, so they can't disagree.
 - `src/fonts/` reads each font file once, for measuring, previewing and embedding alike. A font is only downloaded once it's chosen. The files are exactly as published, because their licenses restrict changed versions.
 - `src/storage/` remembers things on the device. Each feature declares a section of the stored record in its own file, and uses it through `useRemembered()`. Data kept anywhere else must be added to `clearMyData()`.

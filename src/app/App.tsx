@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { layout } from '../core/layout';
 import type { Recipient } from '../core/recipient';
 import type { StyleKind } from '../core/style';
@@ -8,6 +8,7 @@ import { FormatPanel } from '../format/FormatPanel';
 import { chosenFormat, rememberedFormat } from '../format/rememberedFormat';
 import { rememberedReturnAddress } from '../format/rememberedReturnAddress';
 import { ReturnAddressPanel } from '../format/ReturnAddressPanel';
+import { ImportAddresses } from '../import/ImportAddresses';
 import { MailingListPanel } from '../mailing-list/MailingListPanel';
 import { rememberedMailingList } from '../mailing-list/rememberedList';
 import { sampleRecipients } from '../mailing-list/sampleRecipients';
@@ -26,6 +27,7 @@ import styles from './App.module.css';
 export function App() {
   const [mailingList, setMailingList] = useRemembered(rememberedMailingList);
   const [previewId, setPreviewId] = useRemembered(rememberedPreviewRecipient);
+  const [importing, setImporting] = useState(false);
   const [formatChoice, setFormatChoice] = useRemembered(rememberedFormat);
   const [returnAddress, setReturnAddress] = useRemembered(rememberedReturnAddress);
   const savingWorks = useSavingWorks();
@@ -81,6 +83,7 @@ export function App() {
           <Welcome
             font={font}
             style={style}
+            onImport={() => setImporting(true)}
             onTrySample={() => replaceMailingList(sampleRecipients)}
           />
         ) : (
@@ -89,6 +92,7 @@ export function App() {
               mailingList={mailingList}
               selectedId={selectedId}
               onSelect={setPreviewId}
+              onImport={() => setImporting(true)}
             />
             {result && font ? (
               <PreviewPanel
@@ -121,6 +125,14 @@ export function App() {
           </div>
         )}
       </main>
+      <ImportAddresses
+        open={importing}
+        onOpenChange={setImporting}
+        currentCount={mailingList.length}
+        onImport={(addresses) =>
+          replaceMailingList(addresses.map((address) => ({ ...address, id: crypto.randomUUID() })))
+        }
+      />
       <footer className={styles.footer}>
         <div className={styles.data}>
           {mailingList.length > 0 && <p>Your addresses never leave your device.</p>}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Button } from '../app/Button';
 import { addressLines, type Recipient } from '../core/recipient';
 import styles from './MailingListPanel.module.css';
 
@@ -6,9 +7,11 @@ interface MailingListPanelProps {
   mailingList: Recipient[];
   selectedId: string | undefined;
   onSelect: (id: string) => void;
+  onImport: () => void;
 }
 
-export function MailingListPanel({ mailingList, selectedId, onSelect }: MailingListPanelProps) {
+export function MailingListPanel(props: MailingListPanelProps) {
+  const { mailingList, selectedId, onSelect, onImport } = props;
   const list = useRef<HTMLOListElement>(null);
 
   // Keep the selected row visible while stepping through the preview. Scrolls only the list:
@@ -27,6 +30,9 @@ export function MailingListPanel({ mailingList, selectedId, onSelect }: MailingL
       <header className={styles.header}>
         <h2 id="mailing-list-heading">Mailing list</h2>
         <p>{mailingList.length === 1 ? '1 recipient' : `${mailingList.length} recipients`}</p>
+        <Button variant="link" className={styles.import} onClick={onImport}>
+          Import a new list
+        </Button>
       </header>
       <ol ref={list} className={styles.list}>
         {mailingList.map((recipient) => {
