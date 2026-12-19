@@ -55,11 +55,19 @@
 .footer {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--space-1) var(--space-5);
   padding: var(--space-4) var(--space-5);
   color: var(--text-muted);
   font-size: var(--text-small);
+}
+
+.data {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
 }
 
 /* With room for three columns, the list and the controls scroll on their own. */
@@ -96,6 +104,10 @@
 @media (max-width: 48rem) {
   .header {
     padding: var(--space-4);
+  }
+
+  .alert {
+    margin-inline: var(--space-4);
   }
 
   .workspace {
