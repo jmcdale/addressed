@@ -5,6 +5,8 @@ import { MIN_SIZE, type Style } from './style';
 export interface TextArea {
   left: number;
   right: number;
+  /** Text reaches no higher than this, if given. */
+  top?: number;
   /** The baseline of the first line, at any size. */
   firstBaseline: number;
   bottom: number;
@@ -21,10 +23,16 @@ export function setLines(
 ): { texts: PositionedText[]; fits: boolean } {
   const widest = Math.max(0, ...lines.map((line) => font.widthOfText(line, style.size)));
   const depth = Math.max(0, lines.length - 1) * area.leading * style.size + font.descent(style.size);
+  const headroom = area.top === undefined ? Infinity : area.top - area.firstBaseline;
   // Widths and heights are proportional to the size.
   const fittingSize =
     style.size *
-    Math.min(1, (area.right - area.left) / widest, (area.firstBaseline - area.bottom) / depth);
+    Math.min(
+      1,
+      (area.right - area.left) / widest,
+      (area.firstBaseline - area.bottom) / depth,
+      headroom / font.ascent(style.size),
+    );
   const size = Math.max(fittingSize, MIN_SIZE);
 
   const texts = lines.map((text, line) => {

@@ -2,18 +2,24 @@ import {
   customLimits,
   CUSTOM_ENVELOPE_ID,
   describeSize,
+  labelSheets,
   readInches,
-  standardFormats,
+  standardEnvelopes,
 } from '../core/formats';
+import { LabelContentField } from './LabelContentField';
 import type { FormatChoice } from './rememberedFormat';
+import type { LabelSheetChoice } from './rememberedLabelSheet';
 import styles from './FormatPanel.module.css';
 
 interface FormatPanelProps {
   choice: FormatChoice;
   onChange: (choice: FormatChoice) => void;
+  labelSheet: LabelSheetChoice;
+  onLabelSheetChange: (labelSheet: LabelSheetChoice) => void;
 }
 
-export function FormatPanel({ choice, onChange }: FormatPanelProps) {
+export function FormatPanel(props: FormatPanelProps) {
+  const { choice, onChange, labelSheet, onLabelSheetChange } = props;
   return (
     <section className={styles.panel} aria-labelledby="format-heading">
       <h2 id="format-heading">Format</h2>
@@ -24,12 +30,21 @@ export function FormatPanel({ choice, onChange }: FormatPanelProps) {
           value={choice.formatId}
           onChange={(event) => onChange({ ...choice, formatId: event.target.value })}
         >
-          {standardFormats.map((format) => (
-            <option key={format.id} value={format.id}>
-              {format.name}, {describeSize(format)}
-            </option>
-          ))}
-          <option value={CUSTOM_ENVELOPE_ID}>Custom size</option>
+          <optgroup label="Envelopes">
+            {standardEnvelopes.map((format) => (
+              <option key={format.id} value={format.id}>
+                {format.name}, {describeSize(format)}
+              </option>
+            ))}
+            <option value={CUSTOM_ENVELOPE_ID}>Custom size</option>
+          </optgroup>
+          <optgroup label="Label sheets">
+            {labelSheets.map((format) => (
+              <option key={format.id} value={format.id}>
+                {format.name} labels
+              </option>
+            ))}
+          </optgroup>
         </select>
       </div>
       {choice.formatId === CUSTOM_ENVELOPE_ID && (
@@ -47,6 +62,12 @@ export function FormatPanel({ choice, onChange }: FormatPanelProps) {
             onChange={(customHeight) => onChange({ ...choice, customHeight })}
           />
         </div>
+      )}
+      {labelSheets.some(({ id }) => id === choice.formatId) && (
+        <LabelContentField
+          content={labelSheet.content}
+          onChange={(content) => onLabelSheetChange({ ...labelSheet, content })}
+        />
       )}
     </section>
   );

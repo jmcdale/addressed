@@ -1,0 +1,77 @@
+/* A whole sheet at this size has text too small to read, so it scrolls instead of shrinking. */
+.scroller {
+  width: 100%;
+  max-width: 46rem;
+  overflow: auto;
+  border-radius: 3px;
+  box-shadow: var(--shadow-envelope);
+}
+
+.sheet {
+  position: relative;
+  /* On a phone this cuts through a column, which shows that there is more to scroll to. */
+  min-width: 38rem;
+  aspect-ratio: var(--ratio);
+  /* The backing that labels are peeled from. */
+  background: #f0e8d8;
+}
+
+.label {
+  position: absolute;
+  border-radius: 0.5rem;
+  background: var(--envelope);
+  box-shadow:
+    0 0 0 1px rgb(84 66 33 / 20%),
+    0 1px 2px rgb(84 66 33 / 12%);
+}
+
+/* Already peeled off. */
+.label[data-used='true'] {
+  border: 1px dashed var(--line-strong);
+  background: none;
+  box-shadow: none;
+}
+
+.label[data-selected='true'] {
+  background: var(--ink-wash);
+}
+
+.print {
+  position: absolute;
+  inset: 0;
+}
+
+.print > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Covers its label, so that the whole label can be clicked, without hiding what's printed. */
+.choice {
+  position: absolute;
+  margin: 0;
+  border-radius: 0.5rem;
+  appearance: none;
+  cursor: pointer;
+}
+
+.choice:hover {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.choice:checked {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.choice:focus-visible {
+  outline-offset: 1px;
+}
+
+/* With room for three columns, the pager stays in view below the sheet. */
+@media (min-width: 68.01rem) {
+  .scroller {
+    flex: 0 1 auto;
+    min-height: 14rem;
+  }
+}

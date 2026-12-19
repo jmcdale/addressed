@@ -14,8 +14,18 @@ export interface EnvelopeFormat extends FormatBase {
   kind: 'envelope';
 }
 
-/** What is being printed on. Other kinds join this union. */
-export type Format = EnvelopeFormat;
+/** Many labels per page, in a grid that is centered on the sheet. */
+export interface LabelSheetFormat extends FormatBase {
+  kind: 'labelSheet';
+  columns: number;
+  rows: number;
+  labelWidthInches: number;
+  labelHeightInches: number;
+  columnGapInches: number;
+}
+
+/** What is being printed on. */
+export type Format = EnvelopeFormat | LabelSheetFormat;
 
 function envelope(id: string, name: string, widthInches: number, heightInches: number): EnvelopeFormat {
   return { kind: 'envelope', id, name, widthInches, heightInches };
@@ -26,8 +36,24 @@ export const a6 = envelope('a6', 'A6', 6.5, 4.75);
 export const a2 = envelope('a2', 'A2', 5.75, 4.375);
 export const no10 = envelope('no10', '#10', 9.5, 4.125);
 
-/** Every format with a fixed size, in the order they are offered. */
-export const standardFormats: Format[] = [a7, a6, a2, no10];
+export const avery5160: LabelSheetFormat = {
+  kind: 'labelSheet',
+  id: 'avery5160',
+  name: 'Avery 5160/8160',
+  widthInches: 8.5,
+  heightInches: 11,
+  columns: 3,
+  rows: 10,
+  labelWidthInches: 2.625,
+  labelHeightInches: 1,
+  columnGapInches: 0.125,
+};
+
+/** Every envelope with a fixed size, in the order they are offered. */
+export const standardEnvelopes: EnvelopeFormat[] = [a7, a6, a2, no10];
+export const labelSheets: LabelSheetFormat[] = [avery5160];
+/** Every format with a fixed size. */
+export const standardFormats: Format[] = [...standardEnvelopes, ...labelSheets];
 
 /** The same id whatever the size, so anything remembered per format covers every custom size. */
 export const CUSTOM_ENVELOPE_ID = 'custom';
@@ -55,5 +81,7 @@ export function describeSize({ widthInches, heightInches }: Format): string {
 
 /** The paper to choose in the print dialog. */
 export function describePaper(format: Format): string {
+  // The only sheet size so far. Print dialogs list it by this name.
+  if (format.kind === 'labelSheet') return `Letter, ${describeSize(format)}`;
   return `${format.name} envelope, ${describeSize(format)}`;
 }

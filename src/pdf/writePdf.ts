@@ -1,4 +1,13 @@
-import { PDFDocument, PrintScaling, rgb } from 'pdf-lib';
+import {
+  clip as clipToPath,
+  endPath,
+  PDFDocument,
+  popGraphicsState,
+  PrintScaling,
+  pushGraphicsState,
+  rectangle,
+  rgb,
+} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import type { LayoutResult } from '../core/layout';
 import { plainText, type AddressFont } from '../fonts/openFont';
@@ -13,8 +22,13 @@ export async function writePdf(result: LayoutResult, font: AddressFont): Promise
   const embedded = await pdf.embedFont(font.bytes, { subset: true, features: plainText() });
   for (const { width, height, texts } of result.pages) {
     const page = pdf.addPage([width, height]);
-    for (const { text, x, y, size, color } of texts) {
+    for (const { text, x, y, size, color, clip } of texts) {
+      if (clip) {
+        const area = rectangle(clip.x, clip.y, clip.width, clip.height);
+        page.pushOperators(pushGraphicsState(), area, clipToPath(), endPath());
+      }
       page.drawText(text, { x, y, size, font: embedded, color: toRgb(color) });
+      if (clip) page.pushOperators(popGraphicsState());
     }
   }
   return pdf.save();

@@ -42,6 +42,7 @@ export function openFont(bytes: Uint8Array): AddressFont {
 
   return {
     bytes,
+    ascent: (size) => (font.ascent * size) / font.unitsPerEm,
     descent: (size) => (-font.descent * size) / font.unitsPerEm,
     widthOfText(text, size) {
       const units = glyphsOf(text).reduce((sum, glyph) => sum + glyph.advanceWidth, 0);
