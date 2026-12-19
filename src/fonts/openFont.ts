@@ -1,4 +1,4 @@
-import fontkit from '@pdf-lib/fontkit';
+import fontkit, { type Glyph } from '@pdf-lib/fontkit';
 import type { FontMetrics } from '../core/layout';
 
 /**
@@ -36,6 +36,8 @@ const SVG_COMMANDS: Record<PathCommand['command'], string> = {
   closePath: 'Z',
 };
 
+const commandsOf = (glyph: Glyph) => (glyph.path as unknown as { commands: PathCommand[] }).commands;
+
 export function openFont(bytes: Uint8Array): AddressFont {
   const font = fontkit.create(bytes);
   const glyphsOf = (text: string) => font.layout(text, plainText()).glyphs;
@@ -50,8 +52,22 @@ export function openFont(bytes: Uint8Array): AddressFont {
     return units;
   };
 
+  const supported = new Map<string, boolean>();
+
   return {
     bytes,
+    supports(character) {
+      let result = supported.get(character);
+      if (result === undefined) {
+        // Glyph 0 stands for any missing character. Some fonts also list characters they left blank.
+        const glyphs = glyphsOf(character);
+        result =
+          glyphs.every(({ id }) => id !== 0) &&
+          (character.trim() === '' || glyphs.some((glyph) => commandsOf(glyph).length > 0));
+        supported.set(character, result);
+      }
+      return result;
+    },
     ascent: (size) => (font.ascent * size) / font.unitsPerEm,
     descent: (size) => (-font.descent * size) / font.unitsPerEm,
     widthOfText: (text, size) => (unitsWide(text) * size) / font.unitsPerEm,
@@ -60,8 +76,7 @@ export function openFont(bytes: Uint8Array): AddressFont {
       let pen = 0;
       let path = '';
       for (const glyph of glyphsOf(text)) {
-        const { commands } = glyph.path as unknown as { commands: PathCommand[] };
-        for (const { command, args } of commands) {
+        for (const { command, args } of commandsOf(glyph)) {
           // Arguments alternate between x and y.
           const points = args.map((value, i) => ((i % 2 ? value : value + pen) * scale).toFixed(3));
           path += SVG_COMMANDS[command] + points.join(' ');

@@ -26,6 +26,10 @@
   text-wrap: balance;
 }
 
+.fix {
+  color: var(--text-muted);
+}
+
 .nudge {
   color: var(--text-muted);
   font-size: var(--text-small);
@@ -43,6 +47,7 @@
 }
 
 .name {
+  color: var(--text);
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -84,9 +84,9 @@ test('keeps what it can read of a stored style, and warns about text that doesnâ
   await expect(page.getByLabel('Black')).toBeChecked();
 
   const preview = page.getByRole('region', { name: 'Preview' });
-  const warning = preview.getByText('This address doesnâ€™t fit');
+  const warning = preview.getByText('Too long to fit');
   await expect(warning).toBeVisible();
-  await expect(warning).toContainText(name);
+  await expect(preview).toContainText(name);
   await expect(preview.getByRole('status')).toHaveText('Envelope 1 of 2');
   await preview.getByRole('button', { name: 'Next' }).click();
   await expect(warning).toBeHidden();

@@ -28,9 +28,30 @@ export const PagePreview = memo(function PagePreview({ page, font }: PagePreview
       ))}
       {/* The only place y is flipped: PDF points count up from the bottom, SVG counts down. */}
       <g transform={`translate(0 ${height}) scale(1 -1)`}>
-        {texts.map(({ text, x, y, size, color, clip }, index) => (
+        {texts.map(({ text, x, y, size, color, clip, runs = [{ text, x: 0 }], boxes }, index) => (
           <g key={index} clipPath={clip && `url(#${id}-${clips.indexOf(clip)})`}>
-            <Line text={text} x={x} y={y} size={size} color={color} font={font} />
+            {runs.map((run, part) => (
+              <Line
+                key={part}
+                text={run.text}
+                x={x + run.x}
+                y={y}
+                size={size}
+                color={color}
+                font={font}
+              />
+            ))}
+            {boxes?.map(({ lineWidth, ...box }, part) => (
+              <rect
+                key={part}
+                {...box}
+                x={x + box.x}
+                y={y + box.y}
+                fill="none"
+                stroke={color}
+                strokeWidth={lineWidth}
+              />
+            ))}
           </g>
         ))}
       </g>

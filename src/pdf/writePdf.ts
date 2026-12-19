@@ -22,12 +22,23 @@ export async function writePdf(result: LayoutResult, font: AddressFont): Promise
   const embedded = await pdf.embedFont(font.bytes, { subset: true, features: plainText() });
   for (const { width, height, texts } of result.pages) {
     const page = pdf.addPage([width, height]);
-    for (const { text, x, y, size, color, clip } of texts) {
+    for (const { text, x, y, size, color, clip, runs = [{ text, x: 0 }], boxes = [] } of texts) {
       if (clip) {
         const area = rectangle(clip.x, clip.y, clip.width, clip.height);
         page.pushOperators(pushGraphicsState(), area, clipToPath(), endPath());
       }
-      page.drawText(text, { x, y, size, font: embedded, color: toRgb(color) });
+      for (const run of runs) {
+        page.drawText(run.text, { x: x + run.x, y, size, font: embedded, color: toRgb(color) });
+      }
+      for (const { lineWidth, ...box } of boxes) {
+        page.drawRectangle({
+          ...box,
+          x: x + box.x,
+          y: y + box.y,
+          borderColor: toRgb(color),
+          borderWidth: lineWidth,
+        });
+      }
       if (clip) page.pushOperators(popGraphicsState());
     }
   }

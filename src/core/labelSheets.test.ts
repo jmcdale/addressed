@@ -9,6 +9,7 @@ const font: FontMetrics = {
   widthOfText: (text, size) => text.length * size * 0.5,
   ascent: (size) => size,
   descent: (size) => size * 0.25,
+  supports: () => true,
 };
 
 const style: Style = { font: 'any', size: 10, align: 'left', color: '#000000' };
@@ -149,7 +150,9 @@ describe('text on a label', () => {
     const { pages, warnings } = sheets([recipient('a', name), recipient('b')]);
     expect(pages[0]!.texts[0]).toMatchObject({ size: 8, clip: { x: 13.5, y: 684, width: 189, height: 72 } });
     expect(pages[0]!.texts[3]).toMatchObject({ x: 216, size: 10 });
-    expect(warnings).toEqual([{ type: 'does-not-fit', recipientId: 'a', name }]);
+    expect(warnings.filter(({ type }) => type === 'does-not-fit')).toEqual([
+      { type: 'does-not-fit', recipientId: 'a', name },
+    ]);
   });
 });
 
