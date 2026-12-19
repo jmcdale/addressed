@@ -57,7 +57,31 @@
 }
 
 .picture {
+  position: relative;
   transform: rotate(-2.5deg);
+}
+
+.stamp {
+  position: absolute;
+  top: 7%;
+  right: 5%;
+  width: 12%;
+  filter: drop-shadow(0 1px 1px rgb(84 66 33 / 30%));
+}
+
+.stampPaper {
+  fill: var(--card);
+}
+
+.stampInk {
+  fill: var(--ink);
+}
+
+.sprig {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
 }
 
 @media (max-width: 48rem) {

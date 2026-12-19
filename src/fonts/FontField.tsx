@@ -70,7 +70,6 @@ export function FontField({ fontId, defaultFontId, onChange }: FontFieldProps) {
       <select
         ref={select}
         id={`${id}-font`}
-        className={styles.select}
         value={fontId ?? ''}
         onChange={(event) => choose(event.target.value)}
       >

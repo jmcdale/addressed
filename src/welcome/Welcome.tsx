@@ -48,7 +48,37 @@ export function Welcome({ font, style, onImport, onTrySample }: WelcomeProps) {
         <Envelope width={a7.widthInches} height={a7.heightInches}>
           {example && font && <PagePreview page={example} font={font} />}
         </Envelope>
+        <Stamp />
       </div>
     </div>
+  );
+}
+
+/** A sprig in an oval, with a row of holes along each edge. */
+function Stamp() {
+  const holes = [4, 12, 20, 28, 36, 44, 52];
+  const more = [...holes, 60, 68];
+  return (
+    <svg className={styles.stamp} viewBox="0 0 56 72">
+      <mask id="stamp-holes">
+        <rect width="56" height="72" fill="#fff" />
+        {holes.flatMap((x) => [0, 72].map((y) => <circle key={`${x} ${y}`} cx={x} cy={y} r="2.5" />))}
+        {more.flatMap((y) => [0, 56].map((x) => <circle key={`${x} ${y}`} cx={x} cy={y} r="2.5" />))}
+      </mask>
+      <g mask="url(#stamp-holes)">
+        <rect className={styles.stampPaper} width="56" height="72" />
+        <rect className={styles.stampInk} x="6" y="6" width="44" height="60" />
+        <ellipse className={styles.stampPaper} cx="28" cy="36" rx="17" ry="24" />
+        <path className={styles.sprig} d="M28 55 C28 44 27 32 29 19" />
+        {[0, 1, 2, 3].map((pair) => (
+          <path
+            key={pair}
+            className={styles.stampInk}
+            d="M28 0 C23 0 18 -4 17 -10 C23 -10 28 -6 28 0 C28 -6 33 -10 39 -10 C38 -4 33 0 28 0Z"
+            transform={`translate(${28 * (0.12 + pair * 0.08) + pair * 0.2} ${48 - pair * 7.5}) scale(${0.88 - pair * 0.08})`}
+          />
+        ))}
+      </g>
+    </svg>
   );
 }

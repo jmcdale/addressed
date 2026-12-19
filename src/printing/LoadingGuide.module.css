@@ -1,41 +1,24 @@
-/* Beside the download, where there is little room. */
+/* The picture beside its words. */
 .guide {
-  display: grid;
-  gap: var(--space-1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
 }
 
-.result {
-  display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-3);
+.guide > svg {
+  flex: none;
+  width: 6.5rem;
 }
 
 .sentence {
   font-weight: 600;
   line-height: 1.3;
+  text-wrap: balance;
 }
 
 .small {
   color: var(--text-muted);
   font-size: var(--text-small);
-}
-
-.result .small {
-  margin-top: var(--space-1);
-  line-height: 1.3;
-}
-
-/* One line, under the link for the test print that it starts with. */
-.prompt {
-  text-align: center;
-}
-
-.holds {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
 }
 
 .dialog {

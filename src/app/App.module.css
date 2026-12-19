@@ -5,6 +5,11 @@
 }
 
 .header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
   padding: var(--space-5) var(--space-5) var(--space-4);
 }
 
@@ -14,6 +19,10 @@
   font-style: italic;
   font-weight: 500;
   letter-spacing: -0.01em;
+}
+
+.newVersion {
+  font-size: var(--text-small);
 }
 
 .main {
@@ -40,17 +49,44 @@
 .workspace {
   display: grid;
   flex: 1;
-  grid-template-columns: 19rem minmax(0, 1fr) 18rem;
-  gap: var(--space-6);
+  grid-template:
+    'list preview' auto
+    'settings settings' auto
+    'print print' auto / 17rem minmax(0, 1fr);
+  gap: var(--space-5);
   min-height: 0;
   padding: 0 var(--space-5);
 }
 
-.controls,
+/* As tall as the preview beside it, however many recipients there are. */
+.workspace > :first-child {
+  contain: size;
+  grid-area: list;
+  min-height: 26rem;
+}
+
+.preview {
+  display: grid;
+  grid-area: preview;
+  min-width: 0;
+  min-height: 0;
+}
+
 .settings {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  grid-area: settings;
+  columns: 2;
+  column-gap: var(--space-5);
+}
+
+.settings > * {
+  break-inside: avoid;
+  margin-bottom: var(--space-4);
+}
+
+.print {
+  container: print / inline-size;
+  grid-area: print;
+  min-width: 0;
 }
 
 .footer {
@@ -71,60 +107,52 @@
   gap: var(--space-1) var(--space-3);
 }
 
-/* With room for three columns, the list and the controls scroll on their own. */
+/*
+ * With room for three columns, everything fits in the window. The list and the settings scroll on
+ * their own, and the print panel lies below what it prints, with the download always in view.
+ */
 @media (min-width: 68.01rem) {
+  .header {
+    padding-block: var(--space-4) var(--space-3);
+  }
+
   .app:has(.workspace) {
     height: 100vh;
-    min-height: 34rem;
+    min-height: 40rem;
   }
 
-  .controls {
-    overflow-y: auto;
-    /* Room for the panels' shadows, which scrolling would otherwise cut off. */
-    margin: 0 calc(var(--space-5) * -1);
-    padding: 0 var(--space-5) var(--space-4);
-  }
-}
-
-/*
- * Unless the window is very short, the settings scroll on their own, so that the download stays in
- * view. If that would leave them too little room to use, the end of the print panel scrolls too.
- */
-@media (min-width: 68.01rem) and (min-height: 44rem) {
-  .settings {
-    overflow-y: auto;
-    min-height: 10rem;
-    margin: 0 calc(var(--space-5) * -1);
-    padding: 0 var(--space-5) var(--space-1);
-  }
-
-  .controls > *,
-  .settings > * {
-    flex-shrink: 0;
-  }
-
-  .controls > .settings {
-    flex-shrink: 1;
-  }
-}
-
-@media (max-width: 68rem) {
   .workspace {
-    grid-template-columns: 17rem minmax(0, 1fr);
-    gap: var(--space-5);
-  }
-
-  .controls {
-    grid-column: 2;
+    grid-template:
+      'list preview settings' minmax(0, 1fr)
+      'list print print' auto / 19rem minmax(0, 1fr) 18rem;
+    gap: var(--space-4) 2rem;
   }
 
   .workspace > :first-child {
-    grid-row: 1 / span 2;
-    max-height: 80vh;
+    min-height: 0;
+  }
+
+  .settings {
+    columns: auto;
+    overflow-y: auto;
+    /* Room for the panels' shadows, which scrolling would otherwise cut off. */
+    margin: 0 calc(var(--space-5) * -1);
+    padding: 0 var(--space-5);
+  }
+
+  .footer {
+    padding-block: var(--space-3);
   }
 }
 
-@media (max-width: 48rem) {
+/* Room for a whole address while one is being edited. */
+@media (min-width: 44.01rem) and (max-width: 68rem) {
+  .workspace > :first-child:has(form) {
+    min-height: 38rem;
+  }
+}
+
+@media (max-width: 44rem) {
   .header {
     padding: var(--space-4);
   }
@@ -141,7 +169,17 @@
 
   .workspace > :first-child {
     flex: none;
+    contain: none;
+    min-height: 0;
     max-height: 26rem;
+  }
+
+  .settings {
+    columns: auto;
+  }
+
+  .settings > :last-child {
+    margin-bottom: 0;
   }
 
   /* Room for a whole address while one is being edited. */

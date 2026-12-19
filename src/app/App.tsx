@@ -32,6 +32,7 @@ import { WarningSummary } from '../warnings/WarningSummary';
 import { Welcome } from '../welcome/Welcome';
 import { Button } from './Button';
 import { ClearMyData } from './ClearMyData';
+import { useNewVersion } from './useNewVersion';
 import styles from './App.module.css';
 
 const noWarnings: LayoutWarning[] = [];
@@ -58,6 +59,8 @@ export function App() {
     defaultStyles[styleKind].font,
   );
   const { font, status: fontStatus, tryAgain } = useAddressFont(chosenFont);
+
+  const changeToNewVersion = useNewVersion(fontStatus !== 'loading');
 
   const layoutInput = useMemo<LayoutInput | undefined>(
     () =>
@@ -114,6 +117,11 @@ export function App() {
   }
 
   const returnAddressField = useRef<HTMLTextAreaElement>(null);
+  function goToReturnAddress() {
+    returnAddressField.current?.focus();
+    // Focus alone may leave most of the field outside the part of the settings that shows.
+    returnAddressField.current?.scrollIntoView({ block: 'nearest' });
+  }
   const list = useRef<MailingListHandle>(null);
   const main = useRef<HTMLElement>(null);
   function replaceMailingList(recipients: Recipient[]) {
@@ -128,6 +136,17 @@ export function App() {
     <div className={styles.app}>
       <header className={styles.header}>
         <h1>Addressed</h1>
+        <p role="status" className={styles.newVersion}>
+          {/* Refreshing would lose what the browser refuses to save. The next visit brings it anyway. */}
+          {changeToNewVersion && savingWorks && (
+            <>
+              A new version is ready.{' '}
+              <Button variant="link" onClick={changeToNewVersion}>
+                Refresh
+              </Button>
+            </>
+          )}
+        </p>
       </header>
       <main ref={main} tabIndex={-1} className={styles.main}>
         {fontMissing && chosenFont && mailingList.length > 0 && (
@@ -185,77 +204,79 @@ export function App() {
               onStartFrom={setStartId}
               onImport={() => setImporting(true)}
             />
-            {needsReturnAddress ? (
-              <NoPreview>
-                <p>A sheet of your return address will appear here.</p>
-                <Button onClick={() => returnAddressField.current?.focus()}>
-                  Enter your return address
-                </Button>
-              </NoPreview>
-            ) : result && selected && notPrinted ? (
-              <NotPrinted
-                recipient={selected}
-                mailingList={mailingList}
-                startId={startId}
-                layout={result}
-                onPageChange={showPage}
-              />
-            ) : result && font ? (
-              <PreviewPanel
-                layout={result}
-                font={font}
-                nudge={nudge}
-                pageIndex={selectedPage === -1 ? nearestPage() : selectedPage}
-                onPageChange={showPage}
-                selectedId={selectedId}
-                startLabel={labelSheet.startLabel}
-                onStartLabelChange={changeStartLabel}
-              />
-            ) : format ? (
-              // Holds the place of the preview until the font has loaded.
-              <div />
-            ) : (
-              <NoPreview>
-                <p>
-                  Your envelope will appear here once its width and height are within the limits.
-                </p>
-              </NoPreview>
-            )}
-            <div className={styles.controls}>
-              <div className={styles.settings}>
-                <FormatPanel
-                  choice={formatChoice}
-                  onChange={setFormatChoice}
-                  labelSheet={labelSheet}
-                  onLabelSheetChange={setLabelSheet}
+            <div className={styles.preview}>
+              {needsReturnAddress ? (
+                <NoPreview>
+                  <p>A sheet of your return address will appear here.</p>
+                  <Button onClick={goToReturnAddress}>
+                    Enter your return address
+                  </Button>
+                </NoPreview>
+              ) : result && selected && notPrinted ? (
+                <NotPrinted
+                  recipient={selected}
+                  mailingList={mailingList}
+                  startId={startId}
+                  layout={result}
+                  onPageChange={showPage}
                 />
-                {(!onLabels || returnAddressLabels) && (
-                  <ReturnAddressPanel
-                    ref={returnAddressField}
-                    returnAddress={returnAddress}
-                    hint={
-                      onLabels
-                        ? 'Fills the sheet. Envelopes use the same address.'
-                        : 'Optional. Printed small at the top left.'
-                    }
-                    onChange={setReturnAddress}
-                  >
-                    <ReturnAddressWarnings warnings={warnings} />
-                  </ReturnAddressPanel>
-                )}
-                <StylePanel
-                  kind={styleKind}
-                  style={style}
-                  fontId={chosenFont?.id}
-                  onChange={setStyle}
-                />
-                <AdvancedPanel
-                  formatId={formatChoice.formatId}
+              ) : result && font ? (
+                <PreviewPanel
+                  layout={result}
+                  font={font}
                   nudge={nudge}
-                  onNudgeChange={(next) => setNudges({ ...nudges, [formatChoice.formatId]: next })}
+                  pageIndex={selectedPage === -1 ? nearestPage() : selectedPage}
+                  onPageChange={showPage}
+                  selectedId={selectedId}
+                  startLabel={labelSheet.startLabel}
+                  onStartLabelChange={changeStartLabel}
                 />
-              </div>
-              {font && (
+              ) : (
+                // Nothing while the first font loads.
+                !format && (
+                  <NoPreview>
+                    <p>
+                      Your envelope will appear here once its width and height are within the limits.
+                    </p>
+                  </NoPreview>
+                )
+              )}
+            </div>
+            <div className={styles.settings}>
+              <FormatPanel
+                choice={formatChoice}
+                onChange={setFormatChoice}
+                labelSheet={labelSheet}
+                onLabelSheetChange={setLabelSheet}
+              />
+              {(!onLabels || returnAddressLabels) && (
+                <ReturnAddressPanel
+                  ref={returnAddressField}
+                  returnAddress={returnAddress}
+                  hint={
+                    onLabels
+                      ? 'Fills the sheet. Envelopes use the same address.'
+                      : 'Optional. Printed small at the top left.'
+                  }
+                  onChange={setReturnAddress}
+                >
+                  <ReturnAddressWarnings warnings={warnings} />
+                </ReturnAddressPanel>
+              )}
+              <StylePanel
+                kind={styleKind}
+                style={style}
+                fontId={chosenFont?.id}
+                onChange={setStyle}
+              />
+              <AdvancedPanel
+                formatId={formatChoice.formatId}
+                nudge={nudge}
+                onNudgeChange={(next) => setNudges({ ...nudges, [formatChoice.formatId]: next })}
+              />
+            </div>
+            {font && (
+              <div className={styles.print}>
                 <PrintPanel
                   layout={result}
                   layoutInput={layoutInput}
@@ -267,7 +288,7 @@ export function App() {
                     <WarningSummary
                       warnings={warnings}
                       onReveal={(id) => list.current?.reveal(id)}
-                      onGoToReturnAddress={() => returnAddressField.current?.focus()}
+                      onGoToReturnAddress={goToReturnAddress}
                     />
                   }
                   // A sheet of the return address has nobody from the list on it.
@@ -277,14 +298,13 @@ export function App() {
                       : {
                           mailingList,
                           startId,
-                          showCount: !onLabels,
                           onReveal: (id) => list.current?.reveal(id),
                           onBackToEveryone: () => setStartId(undefined),
                         }
                   }
                 />
-              )}
-            </div>
+              </div>
+            )}
           </div>
         )}
       </main>

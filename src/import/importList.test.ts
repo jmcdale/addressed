@@ -172,6 +172,15 @@ describe('importing columns', () => {
     },
   );
 
+  it.each([
+    ['"c/o Wren Invented\n12 Sample Street",Apt 4,Testville,OR,00123'],
+    ['"c/o Wren Invented\n12 Sample Street\nTestville, OR 00123",Apt 4,,,'],
+  ])('keeps the lines of a street apart when there is a second address line too: %j', (cells) => {
+    expect(printed(`Name,Address,Address 2,City,State,Zip\nThe Example Family,${cells}`)).toEqual([
+      ['The Example Family', 'c/o Wren Invented', '12 Sample Street', 'Apt 4', 'Testville, OR 00123'],
+    ]);
+  });
+
   it('says which rows have nothing to print, by their row in the spreadsheet', () => {
     const text =
       'Name,Address,City,State,Zip,Notes\nBarnaby Notreal,618 Figment Road,Dreamfield,OH,00890,\n\n,,,,,Order more stamps';
