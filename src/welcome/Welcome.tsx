@@ -12,10 +12,11 @@ interface WelcomeProps {
   /** Missing while the font file loads. */
   font: AddressFont | undefined;
   style: Style;
+  onImport: () => void;
   onTrySample: () => void;
 }
 
-export function Welcome({ font, style, onTrySample }: WelcomeProps) {
+export function Welcome({ font, style, onImport, onTrySample }: WelcomeProps) {
   const example =
     font && layout({ recipients: sampleRecipients.slice(0, 1), format: a7, style, font }).pages[0];
 
@@ -24,11 +25,18 @@ export function Welcome({ font, style, onTrySample }: WelcomeProps) {
       <div className={styles.words}>
         <h2>Beautifully addressed envelopes, in minutes.</h2>
         <p className={styles.lead}>
-          See exactly how every envelope will look, then download one PDF that’s ready to print.
+          Bring your list from a spreadsheet, see exactly how every envelope will look, then
+          download one PDF that’s ready to print.
         </p>
-        <Button variant="primary" onClick={onTrySample}>
-          Try it with sample addresses
-        </Button>
+        <div className={styles.start}>
+          <Button variant="primary" onClick={onImport}>
+            Import your addresses
+          </Button>
+          <Button className={styles.sample} onClick={onTrySample}>
+            Try it with sample addresses
+          </Button>
+        </div>
+        <p className={styles.hint}>Paste from a spreadsheet, or use a CSV file.</p>
         <p className={styles.privacy}>
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M6 9V6.5a4 4 0 0 1 8 0V9M4.5 9h11v8h-11z" />

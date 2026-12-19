@@ -131,6 +131,13 @@ test('keeps the label sheet choices when a new list is loaded, and ignores unusa
   await openWithStored(page, sheet);
   await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
   await expect(label(page, 'Label 7, The Example Family')).toBeChecked();
+  await page.getByRole('button', { name: 'Import a new list' }).click();
+  await page.getByRole('textbox', { name: 'Addresses' }).fill('Wren Invented\n9 Hypothetical Hill\nSupposeburg, WA 00345');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Import 1 recipient' }).click();
+  await page.getByRole('button', { name: 'Replace list' }).click();
+  await expect(label(page, 'Label 7, Wren Invented')).toBeChecked();
+  await expect(printPanel(page)).toContainText('1 label on 1 sheet');
 
   await openWithStored(page, { ...sheet, mailingList, labelSheet: { content: 5, startLabel: 31 } });
   await expect(label(page, 'Label 1, Example Family 1')).toBeChecked();

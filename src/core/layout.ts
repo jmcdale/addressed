@@ -1,5 +1,4 @@
 import { POINTS_PER_INCH, type EnvelopeFormat, type Format } from './formats';
-import { includedRecipients } from './includedRecipients';
 import { layoutLabelSheets } from './labelSheets';
 import { addressLines, type Recipient } from './recipient';
 import { withReturnAddress } from './returnAddress';
@@ -93,13 +92,20 @@ const ENVELOPE_MARGIN = 0.25 * POINTS_PER_INCH;
 
 /** Decides everything about what is printed where. The preview and the PDF only draw its result. */
 export function layout(input: LayoutInput): LayoutResult {
-  const { format } = input;
-  if (format.kind === 'labelSheet') return layoutLabelSheets(input, format);
-  return withReturnAddress(layoutEnvelopes(input, format), input);
+  return withReturnAddress(layoutRecipients(input), input);
 }
 
-function layoutEnvelopes(input: LayoutInput, format: EnvelopeFormat): LayoutResult {
-  const { style, font } = input;
+function layoutRecipients(input: LayoutInput): LayoutResult {
+  const { format } = input;
+  return format.kind === 'labelSheet'
+    ? layoutLabelSheets(input, format)
+    : layoutEnvelopes(input, format);
+}
+
+function layoutEnvelopes(
+  { recipients, style, font }: LayoutInput,
+  format: EnvelopeFormat,
+): LayoutResult {
   const width = format.widthInches * POINTS_PER_INCH;
   const height = format.heightInches * POINTS_PER_INCH;
   const area: TextArea = {
@@ -112,7 +118,7 @@ function layoutEnvelopes(input: LayoutInput, format: EnvelopeFormat): LayoutResu
   };
 
   const warnings: LayoutWarning[] = [];
-  const pages = includedRecipients(input).map((recipient) => {
+  const pages = recipients.map((recipient) => {
     const lines = addressLines(recipient);
     const { texts, fits } = setLines(lines, area, style, font);
     if (!fits) {

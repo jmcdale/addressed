@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { a7 } from './formats';
 import { layout, type FontMetrics, type LayoutInput } from './layout';
-import type { Recipient } from './recipient';
+import { addressLines, type Recipient } from './recipient';
 import type { Style } from './style';
 
 /** Every character is half as wide as the text is tall, so widths are easy to work out by hand. */
@@ -148,7 +148,7 @@ describe('text that is too long for an envelope', () => {
     expect(pages.map((page) => page.recipientIds)).toEqual([['b'], ['a']]);
     expect(pages[1]?.texts).toHaveLength(3);
     expect(pages[1]?.texts.every((line) => line.size === 8)).toBe(true);
-    expect(warnings).toEqual([{ type: 'does-not-fit', recipientId: 'a', name: long.name }]);
+    expect(warnings).toEqual([{ type: 'does-not-fit', recipientId: 'a', name: addressLines(long)[0] }]);
   });
 
   it('has nothing to warn about for a recipient without any text', () => {

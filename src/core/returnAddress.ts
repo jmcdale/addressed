@@ -19,10 +19,10 @@ export function returnAddressLines(typed = ''): string[] {
 /** Adds the return address to every envelope, after the recipient's own lines. */
 export function withReturnAddress(
   result: LayoutResult,
-  { style, font, returnAddress }: LayoutInput,
+  { format, style, font, returnAddress }: LayoutInput,
 ): LayoutResult {
   const lines = returnAddressLines(returnAddress);
-  if (lines.length === 0) return result;
+  if (format.kind !== 'envelope' || lines.length === 0) return result;
   return {
     ...result,
     pages: result.pages.map((page) => ({

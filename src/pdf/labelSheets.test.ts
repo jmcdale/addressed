@@ -3,7 +3,7 @@ import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { describe, expect, it } from 'vitest';
 import { avery5160 } from '../core/formats';
 import { layout, type LayoutInput } from '../core/layout';
-import type { Recipient } from '../core/recipient';
+import { addressLines, type Recipient } from '../core/recipient';
 import { defaultStyles } from '../core/style';
 import { openFont } from '../fonts/openFont';
 import { sampleRecipients } from '../mailing-list/sampleRecipients';
@@ -49,7 +49,7 @@ describe('the PDF of label sheets', () => {
     const [first, second] = pages;
     expect(first!.printed[0]!.transform.slice(4)).toEqual([216, 666]);
     expect(second!.printed[0]!.transform.slice(4)).toEqual([18, 738]);
-    expect(second!.printed[0]!.str).toBe(recipients[26]!.name);
+    expect(second!.printed[0]!.str).toBe(addressLines(recipients[26]!)[0]);
   });
 
   it('fills one sheet with the return address', async () => {

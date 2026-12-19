@@ -1,5 +1,4 @@
 import { POINTS_PER_INCH, type LabelSheetFormat } from './formats';
-import { includedRecipients } from './includedRecipients';
 import type { Box, LayoutInput, LayoutPage, LayoutResult, LayoutWarning } from './layout';
 import { addressLines } from './recipient';
 import { returnAddressLines } from './returnAddress';
@@ -65,7 +64,7 @@ function labelContents(input: LayoutInput, labelsPerSheet: number): LabelContent
     const count = lines.length === 0 ? 0 : labelsPerSheet + 1 - (input.startLabel ?? 1);
     return Array.from({ length: count }, () => ({ lines }));
   }
-  return includedRecipients(input).map((recipient) => ({
+  return input.recipients.map((recipient) => ({
     recipientId: recipient.id,
     lines: addressLines(recipient),
   }));

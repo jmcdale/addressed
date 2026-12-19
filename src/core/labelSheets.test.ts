@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { a7, avery5160, describePaper } from './formats';
 import { layout, type FontMetrics, type LayoutInput } from './layout';
-import type { Recipient } from './recipient';
+import type { Recipient, SeparateFields } from './recipient';
 import { defaultStyles, type Style } from './style';
 
 /** Every character is half as wide as the text is tall, so widths are easy to work out by hand. */
@@ -13,7 +13,7 @@ const font: FontMetrics = {
 
 const style: Style = { font: 'any', size: 10, align: 'left', color: '#000000' };
 
-function recipient(id: string, name = 'The Example Family'): Recipient {
+function recipient(id: string, name = 'The Example Family'): SeparateFields & { id: string } {
   return { id, name, address: '12 Sample Street', address2: '', city: 'Testville', state: 'OR', zip: '00123' };
 }
 

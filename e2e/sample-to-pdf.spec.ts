@@ -24,7 +24,7 @@ test('prints the sample addresses, using only the keyboard and no other site', a
 
   // Tab goes on into the workspace rather than back to the top of the page.
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: /^The Example Family/ })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Import a new list' })).toBeFocused();
 
   const next = preview.getByRole('button', { name: 'Next' });
   for (let envelope = 2; envelope <= 8; envelope++) {
