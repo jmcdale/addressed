@@ -1,5 +1,6 @@
 import { POINTS_PER_INCH } from './formats';
 import type { Box, FontMetrics, LayoutPage, LayoutResult, PositionedText } from './layout';
+import { drawnWidth, placeLine } from './missingCharacters';
 
 /** Just inside the area that every printer reaches, even with a nudge. */
 const MARGIN = 0.28 * POINTS_PER_INCH;
@@ -33,10 +34,10 @@ function markPage(page: LayoutPage, font: FontMetrics): LayoutPage {
 
   /** Takes the first place that covers nothing, or else the one that covers least. */
   function add(text: string, size: number, places: (textWidth: number) => Place[]) {
-    const textWidth = font.widthOfText(text, size);
+    const textWidth = drawnWidth(text, size, font);
     let best: { mark: PositionedText; covered: number } | undefined;
     for (const place of places(textWidth)) {
-      const mark = { text, ...place, size, width: textWidth, color: COLOR };
+      const mark = placeLine({ text, ...place, size, width: textWidth, color: COLOR }, font);
       const box = textBox(mark, font);
       const covered = taken.reduce((sum, other) => sum + overlap(box, other), 0);
       if (!best || covered < best.covered) best = { mark, covered };
@@ -60,7 +61,7 @@ function markPage(page: LayoutPage, font: FontMetrics): LayoutPage {
   // On an envelope the notice goes where the stamp would, and on a sheet in the middle column.
   const left = page.labels ? MARGIN : width * 0.6;
   const room = width - MARGIN - left;
-  const noticeSize = Math.min(NOTICE_SIZE, (NOTICE_SIZE * room) / font.widthOfText(NOTICE, NOTICE_SIZE));
+  const noticeSize = Math.min(NOTICE_SIZE, (NOTICE_SIZE * room) / drawnWidth(NOTICE, NOTICE_SIZE, font));
   const noticeTop = highest - font.descent(NAME_SIZE) - 2 * GAP - font.ascent(noticeSize);
   add(NOTICE, noticeSize, (textWidth) =>
     downFrom(page.labels ? height * 0.6 : noticeTop, lowest).map((y) => ({

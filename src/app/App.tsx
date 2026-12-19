@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { includedRecipients } from '../core/inclusion';
-import { layout, type LayoutInput } from '../core/layout';
+import { layout, type LayoutInput, type LayoutWarning } from '../core/layout';
 import { noNudge } from '../core/nudge';
 import type { Recipient } from '../core/recipient';
 import { returnAddressLines } from '../core/returnAddress';
@@ -27,10 +27,14 @@ import { describeNobody } from '../printing/WhoPrints';
 import { useRemembered, useSavingWorks } from '../storage/remembered';
 import { rememberedStyles } from '../style/rememberedStyle';
 import { StylePanel } from '../style/StylePanel';
+import { ReturnAddressWarnings } from '../warnings/ReturnAddressWarnings';
+import { WarningSummary } from '../warnings/WarningSummary';
 import { Welcome } from '../welcome/Welcome';
 import { Button } from './Button';
 import { ClearMyData } from './ClearMyData';
 import styles from './App.module.css';
+
+const noWarnings: LayoutWarning[] = [];
 
 export function App() {
   const [mailingList, setMailingList] = useRemembered(rememberedMailingList);
@@ -70,6 +74,9 @@ export function App() {
   );
   // The one layout result that the preview and the PDF both draw.
   const result = useMemo(() => layoutInput && layout(layoutInput), [layoutInput]);
+
+  const warnings = result?.warnings ?? noWarnings;
+  const warnedIds = useMemo(() => new Set(warnings.map(({ recipientId }) => recipientId)), [warnings]);
 
   const pages = result?.pages ?? [];
   const selectedPage = pages.findIndex((page) => page.recipientIds.some((id) => id === selectedId));
@@ -153,6 +160,7 @@ export function App() {
               startId={startId}
               printing={!returnAddressLabels}
               selectedId={selectedId}
+              warnedIds={warnedIds}
               onSelect={setPreviewId}
               onChange={setMailingList}
               onStartFrom={setStartId}
@@ -212,7 +220,9 @@ export function App() {
                         : 'Optional. Printed small at the top left.'
                     }
                     onChange={setReturnAddress}
-                  />
+                  >
+                    <ReturnAddressWarnings warnings={warnings} />
+                  </ReturnAddressPanel>
                 )}
                 <StylePanel kind={styleKind} style={style} onChange={setStyle} />
                 <AdvancedPanel
@@ -229,6 +239,13 @@ export function App() {
                   format={format}
                   ready={fontStatus === 'ready'}
                   blocked={blocked}
+                  warnings={
+                    <WarningSummary
+                      warnings={warnings}
+                      onReveal={(id) => list.current?.reveal(id)}
+                      onGoToReturnAddress={() => returnAddressField.current?.focus()}
+                    />
+                  }
                   // A sheet of the return address has nobody from the list on it.
                   who={
                     returnAddressLabels

@@ -67,6 +67,6 @@ describe('the PDF of label sheets', () => {
       style,
     });
     expect(pages[0]!.printed.map((item) => item.str)).toContain(long.name);
-    expect(result.warnings).toHaveLength(1);
+    expect(result.warnings.filter(({ type }) => type === 'does-not-fit')).toHaveLength(1);
   });
 });

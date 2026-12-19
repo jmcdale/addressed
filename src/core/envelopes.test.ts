@@ -9,6 +9,7 @@ const font: FontMetrics = {
   widthOfText: (text, size) => text.length * size * 0.5,
   ascent: (size) => size,
   descent: (size) => size * 0.25,
+  supports: () => true,
 };
 
 const recipient: Recipient = {
@@ -85,16 +86,47 @@ describe('the return address', () => {
     expect(texts.map(({ text }) => text)).toEqual(['Imogen Pretend', '3 Fictional Row']);
   });
 
+  const withReturnAddress = (returnAddress: string, format = a7, recipients = [recipient]) =>
+    layout({
+      recipients,
+      format,
+      style: { font: 'any', size: 14, align: 'left', color: '#000000' },
+      font,
+      returnAddress,
+    });
+
   it('shrinks long lines to leave room for the stamp', () => {
-    for (const line of returnTexts(a2, 'W'.repeat(120))) {
-      expect(line.x + line.width).toBeLessThan(414 - 1.25 * 72);
-    }
+    const { pages, warnings } = withReturnAddress('W'.repeat(60), a2);
+    const line = pages[0]!.texts.at(-1)!;
+    expect(line.size).toBeGreaterThan(6);
+    expect(line.x + line.width).toBeLessThan(414 - 1.25 * 72);
+    expect(warnings).toEqual([]);
   });
 
   it('shrinks many lines to stay above the recipient', () => {
-    const texts = returnTexts(no10, Array(20).fill('Line').join('\n'));
-    expect(texts).toHaveLength(20);
+    const { pages, warnings } = withReturnAddress(Array(10).fill('Line').join('\n'), no10);
     // The recipient's first line reaches up to about 155.6 + 14 pt.
-    expect(texts.at(-1)!.y).toBeGreaterThan(169.6);
+    expect(pages[0]!.texts.at(-1)!.y).toBeGreaterThan(169.6);
+    expect(warnings).toEqual([]);
+  });
+
+  it.each([
+    ['wide', 'W'.repeat(140)],
+    ['tall', Array(20).fill('Line').join('\n')],
+  ])('is never smaller than 6pt: one that is too %s is cut off, with one warning', (_, typed) => {
+    const other = { ...recipient, id: 'b', address: '7 Nowhere Lane' };
+    const { pages, warnings } = withReturnAddress(typed, no10, [recipient, other]);
+    expect(pages).toHaveLength(2);
+    for (const line of pages[0]!.texts.slice(3)) {
+      expect(line.size).toBe(6);
+      // Clear of the stamp and of the recipient.
+      expect(line.clip!.x + line.clip!.width).toBeLessThan(684 - 1.25 * 72);
+      expect(line.clip!.y).toBeGreaterThanOrEqual(155.57 + 14);
+    }
+    expect(warnings).toEqual([{ type: 'return-address-does-not-fit', name: typed.split('\n')[0] }]);
+  });
+
+  it('has nothing to warn about when no envelopes are printed', () => {
+    expect(withReturnAddress('W'.repeat(120), a7, []).warnings).toEqual([]);
   });
 });

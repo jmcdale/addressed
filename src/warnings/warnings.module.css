@@ -1,0 +1,93 @@
+.summary {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: var(--text-small);
+}
+
+.summary summary {
+  min-height: 2.75rem;
+  padding: 0.7rem var(--space-3);
+  border-radius: var(--radius);
+  color: var(--danger);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Scrolls on its own, so that the download and the settings stay in view. */
+.groups {
+  display: grid;
+  gap: var(--space-4);
+  max-height: max(10rem, 22vh);
+  overflow-y: auto;
+  padding: var(--space-1) var(--space-3) var(--space-3);
+}
+
+.groups section {
+  min-width: 0;
+}
+
+.groups h3 {
+  font-family: var(--sans);
+  font-size: inherit;
+}
+
+.groups p,
+.fix,
+.count {
+  color: var(--text-muted);
+}
+
+.count {
+  font-weight: 400;
+}
+
+.groups ul {
+  margin: var(--space-1) calc(var(--space-2) * -1) 0;
+  list-style: none;
+}
+
+.groups li button {
+  display: block;
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.groups li button:hover {
+  background: var(--ink-wash);
+}
+
+.groups li button:focus-visible {
+  outline-offset: -3px;
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  color: var(--ink);
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.problem,
+.fix {
+  display: block;
+}
+
+.besideField {
+  margin-top: var(--space-1);
+  color: var(--danger);
+  font-size: var(--text-small);
+}
+
+/* The whole page scrolls on a phone, and one scrolling area inside another is hard to use. */
+@media (max-width: 48rem) {
+  .groups {
+    max-height: none;
+  }
+}

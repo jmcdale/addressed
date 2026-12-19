@@ -29,6 +29,8 @@ interface MailingListPanelProps {
   /** False while only the return address is printed, and nobody on the list. */
   printing: boolean;
   selectedId: string | undefined;
+  /** Who has a warning. */
+  warnedIds: Set<string | undefined>;
   onSelect: (id: string) => void;
   onChange: (mailingList: Recipient[]) => void;
   onStartFrom: (id: string | undefined) => void;
@@ -36,7 +38,7 @@ interface MailingListPanelProps {
 }
 
 export function MailingListPanel(props: MailingListPanelProps) {
-  const { ref, mailingList, startId, printing, selectedId, onSelect, onImport } = props;
+  const { ref, mailingList, startId, printing, selectedId, warnedIds, onSelect, onImport } = props;
   const [search, setSearch] = useState('');
   const [editingId, setEditingId] = useState<string>();
   const list = useRef<HTMLOListElement>(null);
@@ -159,6 +161,7 @@ export function MailingListPanel(props: MailingListPanelProps) {
                 editing={recipient.id === editingId}
                 isStart={recipient.id === startId}
                 above={index < start}
+                warned={warnedIds.has(recipient.id)}
                 actions={actions}
               />
             ),

@@ -119,3 +119,25 @@ it('prints in the ink color', async () => {
   const colors = argsArray.filter((_, index) => fnArray[index] === OPS.setFillRGBColor);
   expect(colors).toEqual([['#1f3b6d'], ['#1f3b6d'], ['#1f3b6d']]);
 });
+
+it.each(['poppins/Poppins-Regular.ttf', 'caveat/Caveat-Regular.ttf'])(
+  'prints a box for each character that isn’t in the font, with the text around it in place: %s',
+  async (file) => {
+    const lines = ['Ana 李😀Madeup 明', '12 Sample Street', 'Testville, OR 00123'];
+    const { result, bytes } = await createPdf(file, [{ id: 'a', lines }]);
+    const line = result.pages[0]!.texts[0]!;
+    const page = await (await getDocument({ data: bytes.slice() }).promise).getPage(1);
+    const { items } = await page.getTextContent();
+    const printed = items.flatMap((item) => ('str' in item && item.str.trim() ? [item] : []));
+    expect(printed[0]!.str.trim()).toBe('Ana');
+    expect(printed[0]!.transform[4]).toBeCloseTo(line.x, 2);
+    expect(printed[1]!.str.trim()).toBe('Madeup');
+    const font = openFont(await readFile(`src/fonts/${file}`));
+    // Each box takes up 0.7 of the size.
+    expect(printed[1]!.transform[4]).toBeCloseTo(line.x + font.widthOfText('Ana ', 14) + 1.4 * 14, 2);
+    expect(printed[1]!.transform[5]).toBeCloseTo(line.y, 2);
+
+    const { fnArray } = await page.getOperatorList();
+    expect(fnArray.filter((operator) => operator === OPS.constructPath)).toHaveLength(3);
+  },
+);

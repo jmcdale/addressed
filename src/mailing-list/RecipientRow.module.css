@@ -66,6 +66,31 @@
   font-size: var(--text-small);
 }
 
+/* A quiet mark at the end of the name. */
+.select:has(.warned) .name {
+  padding-right: var(--space-5);
+}
+
+.warned {
+  position: absolute;
+  top: 0.95rem;
+  right: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1.5px solid var(--danger);
+  border-radius: 50%;
+  color: var(--danger);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.warned::before {
+  content: '!' / '';
+}
+
 /* Left out of the PDF, for either reason. Still dark enough to read comfortably. */
 .item[data-left-out] .name {
   color: var(--text-muted);

@@ -10,6 +10,7 @@ const font: FontMetrics = {
   widthOfText: (text, size) => text.length * size * 0.5,
   ascent: (size) => size,
   descent: (size) => size * 0.25,
+  supports: () => true,
 };
 const style: Style = { font: 'any', size: 14, align: 'left', color: '#000000' };
 const family: Recipient = {
@@ -67,7 +68,7 @@ describe('the printer nudge', () => {
         for (const up of [-NUDGE_LIMIT, NUDGE_LIMIT]) {
           const bigStyle = { ...style, align, size: 36 };
           const result = layout({ ...base, recipients, format, style: bigStyle, nudge: { right, up } });
-          expect(result.warnings).toEqual([]);
+          expect(result.warnings.filter(({ type }) => type === 'does-not-fit')).toEqual([]);
           for (const { width, height, texts } of result.pages) {
             for (const text of texts) {
               expect(text.x).toBeGreaterThanOrEqual(-0.001);
