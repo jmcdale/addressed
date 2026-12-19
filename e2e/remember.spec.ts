@@ -14,6 +14,8 @@ test('remembers the mailing list and the previewed recipient after a reload', as
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Mailing list' })).toBeVisible();
   await expect(previewStatus(page)).toHaveText('Envelope 4 of 8');
+  const record = await page.evaluate(() => localStorage.getItem('addressed'));
+  expect(JSON.parse(record!)).toMatchObject({ version: 1 });
 });
 
 const household = {
@@ -99,6 +101,11 @@ for (const [what, refuse] of refusals) {
     await expect(page.getByRole('alert')).toContainText('isn’t letting Addressed save');
     await page.getByRole('button', { name: 'Next' }).click();
     await expect(previewStatus(page)).toHaveText('Envelope 2 of 8');
+
+    await page.getByRole('button', { name: 'Clear my data' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Clear my data' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Try it with sample addresses' })).toBeVisible();
   });
 }
 

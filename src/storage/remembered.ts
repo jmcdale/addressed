@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 /** One feature's part of what is remembered on this device. Declare it in the feature's own file. */
 export interface Section<T> {
@@ -83,12 +83,15 @@ function get<T>({ key, fallback, read }: Section<T>): T {
  */
 export function useRemembered<T>(section: Section<T>): [T, (value: T) => void] {
   const value = useSyncExternalStore(subscribe, () => get(section));
-  function setValue(next: T) {
-    sections[section.key] = next;
-    values.set(section.key, next);
-    save();
-    notify();
-  }
+  const setValue = useCallback(
+    (next: T) => {
+      sections[section.key] = next;
+      values.set(section.key, next);
+      save();
+      notify();
+    },
+    [section],
+  );
   return [value, setValue];
 }
 
@@ -101,6 +104,9 @@ export function useSavingWorks(): boolean {
 export function forgetSections() {
   try {
     localStorage.removeItem(storageKey);
+  } catch (error) {
+    // If storage was already refused, nothing from this visit is in it to remove.
+    if (savingWorks) throw error;
   } finally {
     reload();
   }
