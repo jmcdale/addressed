@@ -17,7 +17,7 @@
 .groups {
   display: grid;
   gap: var(--space-4);
-  max-height: max(11rem, 28vh);
+  max-height: max(10rem, 22vh);
   overflow-y: auto;
   padding: var(--space-1) var(--space-3) var(--space-3);
 }
@@ -32,6 +32,7 @@
 }
 
 .groups p,
+.fix,
 .count {
   color: var(--text-muted);
 }
@@ -73,7 +74,8 @@
   white-space: nowrap;
 }
 
-.problem {
+.problem,
+.fix {
   display: block;
 }
 

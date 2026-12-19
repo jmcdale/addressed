@@ -26,7 +26,12 @@
   text-wrap: balance;
 }
 
+.fix {
+  color: var(--text-muted);
+}
+
 .name {
+  color: var(--text);
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;

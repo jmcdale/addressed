@@ -82,7 +82,7 @@ export function PreviewPanel(props: PreviewPanelProps) {
         )}
         {warnings.map((warning) => (
           <p key={warning.type}>
-            {describeProblem(warning)}. {describeFix(warning)}
+            {describeProblem(warning)}. <span className={styles.fix}>{describeFix(warning)}</span>
           </p>
         ))}
       </div>

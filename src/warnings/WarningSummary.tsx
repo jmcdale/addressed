@@ -46,17 +46,16 @@ function Group(props: WarningSummaryProps & { title: string }) {
   const { title, warnings, onReveal, onGoToReturnAddress } = props;
   const [showAll, setShowAll] = useState(false);
   const shown = showAll ? warnings : warnings.slice(0, shownAtFirst);
-  // The same for the whole group, so it's only said once.
-  const fixes = [...new Set(warnings.map(describeFix))];
+  const fixes = new Set(warnings.map(describeFix));
+  // Usually the same for the whole group, and then it's only said once.
+  const sharedFix = fixes.size === 1 ? [...fixes][0] : undefined;
 
   return (
     <section>
       <h3>
         {title} <span className={styles.count}>{warnings.length}</span>
       </h3>
-      {fixes.map((fix) => (
-        <p key={fix}>{fix}</p>
-      ))}
+      {sharedFix && <p>{sharedFix}</p>}
       <ul>
         {shown.map((warning) => (
           <li key={`${warning.recipientId} ${warning.type}`}>
@@ -70,6 +69,7 @@ function Group(props: WarningSummaryProps & { title: string }) {
             >
               <span className={styles.name}>{warning.name || 'Unnamed recipient'}</span>
               <span className={styles.problem}>{describeProblem(warning)}</span>
+              {!sharedFix && <span className={styles.fix}>{describeFix(warning)}</span>}
             </button>
           </li>
         ))}
