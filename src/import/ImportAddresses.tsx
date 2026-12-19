@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ConfirmDialog } from '../app/ConfirmDialog';
 import type { Address } from '../core/recipient';
 import { ImportDialog } from './ImportDialog';
@@ -87,7 +88,8 @@ export function ImportAddresses(props: ImportAddressesProps) {
 
   function finish() {
     if (!result) return;
-    close();
+    // The page can't take focus until the dialog has really gone.
+    flushSync(close);
     changeText('');
     onImport(result.recipients);
   }

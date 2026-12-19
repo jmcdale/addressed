@@ -1,13 +1,17 @@
 import { useMemo, useRef, useState } from 'react';
-import { a7 } from '../core/formats';
 import { layout, type Style } from '../core/layout';
 import type { Recipient } from '../core/recipient';
 import { poppins } from '../fonts/bundledFonts';
 import { useAddressFont } from '../fonts/useAddressFont';
+import { FormatPanel } from '../format/FormatPanel';
+import { chosenFormat, rememberedFormat } from '../format/rememberedFormat';
+import { rememberedReturnAddress } from '../format/rememberedReturnAddress';
+import { ReturnAddressPanel } from '../format/ReturnAddressPanel';
 import { ImportAddresses } from '../import/ImportAddresses';
 import { MailingListPanel } from '../mailing-list/MailingListPanel';
 import { rememberedMailingList } from '../mailing-list/rememberedList';
 import { sampleRecipients } from '../mailing-list/sampleRecipients';
+import { NoPreview } from '../preview/NoPreview';
 import { PreviewPanel } from '../preview/PreviewPanel';
 import { rememberedPreviewRecipient } from '../preview/rememberedRecipient';
 import { PrintPanel } from '../printing/PrintPanel';
@@ -22,18 +26,21 @@ export function App() {
   const [mailingList, setMailingList] = useRemembered(rememberedMailingList);
   const [previewId, setPreviewId] = useRemembered(rememberedPreviewRecipient);
   const [importing, setImporting] = useState(false);
+  const [formatChoice, setFormatChoice] = useRemembered(rememberedFormat);
+  const [returnAddress, setReturnAddress] = useRemembered(rememberedReturnAddress);
   const savingWorks = useSavingWorks();
   // What was stored may no longer match the list.
   const selectedId = mailingList.some(({ id }) => id === previewId) ? previewId : mailingList[0]?.id;
-  const format = a7;
+  const format = useMemo(() => chosenFormat(formatChoice), [formatChoice]);
   const style = defaultStyle;
   const fontState = useAddressFont(poppins);
   const font = fontState.status === 'ready' ? fontState.font : undefined;
 
   // The one layout result that the preview and the PDF both draw.
   const result = useMemo(
-    () => font && layout({ recipients: mailingList, format, style, font }),
-    [mailingList, format, style, font],
+    () =>
+      font && format && layout({ recipients: mailingList, format, style, font, returnAddress }),
+    [mailingList, format, style, font, returnAddress],
   );
 
   const pages = result?.pages ?? [];
@@ -80,16 +87,22 @@ export function App() {
               onSelect={setPreviewId}
               onImport={() => setImporting(true)}
             />
-            {result && font && (
+            {font && (
               <>
-                <PreviewPanel
-                  layout={result}
-                  font={font}
-                  pageIndex={pageIndex}
-                  onPageChange={(index) => setPreviewId(pages[index]?.recipientIds[0])}
-                />
+                {result ? (
+                  <PreviewPanel
+                    layout={result}
+                    font={font}
+                    pageIndex={pageIndex}
+                    onPageChange={(index) => setPreviewId(pages[index]?.recipientIds[0])}
+                  />
+                ) : (
+                  <NoPreview />
+                )}
                 {/* Format and style controls belong here too, each as its own panel. */}
                 <div className={styles.controls}>
+                  <FormatPanel choice={formatChoice} onChange={setFormatChoice} />
+                  <ReturnAddressPanel returnAddress={returnAddress} onChange={setReturnAddress} />
                   <PrintPanel layout={result} font={font} format={format} />
                 </div>
               </>

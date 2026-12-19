@@ -62,6 +62,10 @@ test('replaces the mailing list only after confirmation, and remembers ready-mad
 }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
+  const format = page.getByRole('combobox', { name: 'Printing on' });
+  const returnAddress = page.getByRole('textbox', { name: 'Your name and address' });
+  await format.selectOption('no10');
+  await returnAddress.fill('Imogen Pretend\n3 Fictional Row');
   const open = page.getByRole('button', { name: 'Import a new list' });
   await open.click();
   await paste(page, 'Wren Invented\n9 Hypothetical Hill\nSupposeburg, WA 00345');
@@ -81,6 +85,8 @@ test('replaces the mailing list only after confirmation, and remembers ready-mad
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.reload();
   await expect(rows(page)).toHaveText(['Wren Invented9 Hypothetical Hill, Supposeburg, WA 00345']);
+  await expect(format).toHaveValue('no10');
+  await expect(returnAddress).toHaveValue('Imogen Pretend\n3 Fictional Row');
 });
 
 test('imports chosen and dropped files', async ({ page }) => {
