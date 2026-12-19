@@ -2,7 +2,7 @@
 
 Turn a list of addresses into print-ready PDFs of envelopes and labels, right in your browser. Your addresses never leave your device.
 
-In progress: so far it imports a mailing list, lets you fix, search and skip recipients or start partway down, and prints it on envelopes, in a font, size, alignment and ink color you choose. See the [product brief](docs/brief.md) for what's planned and [future features](docs/future-features.md) for what comes later.
+In progress: so far it imports a mailing list, lets you fix, search and skip recipients or start partway down, and prints it on envelopes, in a font, size, alignment and ink color you choose. You can also load your own font. See the [product brief](docs/brief.md) for what's planned and [future features](docs/future-features.md) for what comes later.
 
 ## Run it
 
@@ -34,9 +34,9 @@ To look at a real PDF, run `PDF_OUT=sample.pdf npm test`.
 - `src/core/` decides what is printed where. `layout()` is a pure function that returns pages of positioned text, in points from the bottom left.
 - `src/import/` turns pasted text or a file into recipients. `importList()` is a pure function that also reports what it detected, and takes the user's corrections.
 - `src/preview/` and `src/pdf/` only draw that result, so they can't disagree.
-- `src/fonts/` reads each font file once, for measuring, previewing and embedding alike. A font is only downloaded once it's chosen. The files are exactly as published, because their licenses restrict changed versions.
+- `src/fonts/` reads each font file once, for measuring, previewing and embedding alike. A font is only downloaded once it's chosen. The files are exactly as published, because their licenses restrict changed versions. Fonts the user loads are checked first and kept in IndexedDB. `fontkitFor()` explains why `.otf` fonts need a second font library.
 - `src/storage/` remembers things on the device. Each feature declares a section of the stored record in its own file, and uses it through `useRemembered()`. Data kept anywhere else must be added to `clearMyData()`.
 
 ## License
 
-[MIT](LICENSE). Bundled fonts keep their own licenses, found beside each font in `src/fonts/`.
+[MIT](LICENSE). Bundled fonts keep their own licenses, found beside each font in `src/fonts/` and, for those only used in tests, `test-fonts/`.

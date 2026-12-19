@@ -26,8 +26,9 @@ export function ClearMyData() {
           onClose={() => setAsking(false)}
         >
           <p>
-            This removes your mailing list and everything else Addressed remembers on this device.
-            It can’t be undone, so make sure you still have your own copy of the addresses.
+            This removes your mailing list, any fonts you’ve loaded and everything else Addressed
+            remembers on this device. It can’t be undone, so make sure you still have your own copy
+            of the addresses.
           </p>
           <p>PDFs you’ve downloaded stay where you saved them.</p>
         </ConfirmDialog>

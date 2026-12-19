@@ -19,7 +19,7 @@ it.each<[string, Format, string, Pick<LayoutInput, 'recipients' | 'labelContent'
   ['label', avery5160, 'arimo/Arimo', people, address, [612, 792]],
   ['return-address-label', avery5160, 'arimo/Arimo', senders, sender, [612, 792]],
 ])('the PDF of a test print (%s) is one page with one address and the marks', async (name, format, file, content, printed, size) => {
-  const font = openFont(await readFile(`src/fonts/${file}-Regular.ttf`));
+  const font = await openFont(await readFile(`src/fonts/${file}-Regular.ttf`));
   const input: LayoutInput = {
     ...content,
     format,

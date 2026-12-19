@@ -1,7 +1,8 @@
+import { clearLoadedFonts } from '../fonts/loadedFonts';
 import { forgetSections } from './remembered';
 
 /** Clears data kept outside the remembered sections, such as in IndexedDB. Add to this list. */
-const otherStores: (() => Promise<void>)[] = [];
+const otherStores: (() => Promise<void>)[] = [clearLoadedFonts];
 
 /** Removes everything stored on this device. Rejects if any of it couldn't be removed. */
 export async function clearMyData() {
