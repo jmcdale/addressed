@@ -1,21 +1,28 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { a7 } from '../core/formats';
 import { layout, type Style } from '../core/layout';
 import type { Recipient } from '../core/recipient';
 import { poppins } from '../fonts/bundledFonts';
 import { useAddressFont } from '../fonts/useAddressFont';
 import { MailingListPanel } from '../mailing-list/MailingListPanel';
+import { rememberedMailingList } from '../mailing-list/rememberedList';
 import { sampleRecipients } from '../mailing-list/sampleRecipients';
 import { PreviewPanel } from '../preview/PreviewPanel';
+import { rememberedPreviewRecipient } from '../preview/rememberedRecipient';
 import { PrintPanel } from '../printing/PrintPanel';
+import { useRemembered, useSavingWorks } from '../storage/remembered';
 import { Welcome } from '../welcome/Welcome';
+import { ClearMyData } from './ClearMyData';
 import styles from './App.module.css';
 
 const defaultStyle: Style = { size: 14 };
 
 export function App() {
-  const [mailingList, setMailingList] = useState<Recipient[]>([]);
-  const [selectedId, setSelectedId] = useState<string>();
+  const [mailingList, setMailingList] = useRemembered(rememberedMailingList);
+  const [previewId, setPreviewId] = useRemembered(rememberedPreviewRecipient);
+  const savingWorks = useSavingWorks();
+  // What was stored may no longer match the list.
+  const selectedId = mailingList.some(({ id }) => id === previewId) ? previewId : mailingList[0]?.id;
   const format = a7;
   const style = defaultStyle;
   const fontState = useAddressFont(poppins);
@@ -34,7 +41,7 @@ export function App() {
   const main = useRef<HTMLElement>(null);
   function replaceMailingList(recipients: Recipient[]) {
     setMailingList(recipients);
-    setSelectedId(recipients[0]?.id);
+    setPreviewId(recipients[0]?.id);
     // The button that was pressed is about to disappear, so move focus somewhere sensible.
     main.current?.focus();
   }
@@ -50,6 +57,12 @@ export function App() {
             The address font couldn’t be loaded. Check your connection, then reload the page.
           </p>
         )}
+        {!savingWorks && (
+          <p role="alert" className={styles.alert}>
+            Your browser isn’t letting Addressed save your data. Everything still works, but your
+            latest changes will be lost when you close or reload this page.
+          </p>
+        )}
         {mailingList.length === 0 ? (
           <Welcome
             font={font}
@@ -61,7 +74,7 @@ export function App() {
             <MailingListPanel
               mailingList={mailingList}
               selectedId={selectedId}
-              onSelect={setSelectedId}
+              onSelect={setPreviewId}
             />
             {result && font && (
               <>
@@ -69,7 +82,7 @@ export function App() {
                   layout={result}
                   font={font}
                   pageIndex={pageIndex}
-                  onPageChange={(index) => setSelectedId(pages[index]?.recipientIds[0])}
+                  onPageChange={(index) => setPreviewId(pages[index]?.recipientIds[0])}
                 />
                 {/* Format and style controls belong here too, each as its own panel. */}
                 <div className={styles.controls}>
@@ -81,7 +94,10 @@ export function App() {
         )}
       </main>
       <footer className={styles.footer}>
-        {mailingList.length > 0 && <p>Your addresses never leave your device.</p>}
+        <div className={styles.data}>
+          {mailingList.length > 0 && <p>Your addresses never leave your device.</p>}
+          <ClearMyData />
+        </div>
         <p>
           Addresses set in {poppins.name} (<a href={poppins.licenseUrl}>font license</a>)
         </p>

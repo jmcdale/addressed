@@ -1,0 +1,35 @@
+.dialog {
+  width: min(28rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-5);
+  border: 0;
+  border-radius: var(--radius-large);
+  background: var(--card);
+  box-shadow: var(--shadow-envelope);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: rgb(43 40 34 / 45%);
+}
+
+.dialog h2 {
+  font-size: var(--text-title);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 var(--space-5);
+}
+
+.failure {
+  margin-bottom: var(--space-4);
+  color: var(--danger);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

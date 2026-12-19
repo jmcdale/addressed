@@ -34,6 +34,7 @@ To look at a real PDF, run `PDF_OUT=sample.pdf npm test`.
 - `src/core/` decides what is printed where. `layout()` is a pure function that returns pages of positioned text, in points from the bottom left.
 - `src/preview/` and `src/pdf/` only draw that result, so they can't disagree.
 - `src/fonts/` reads each font file once, for measuring, previewing and embedding alike.
+- `src/storage/` remembers things on the device. Each feature declares a section of the stored record in its own file, and uses it through `useRemembered()`. Data kept anywhere else must be added to `clearMyData()`.
 
 ## License
 

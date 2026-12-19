@@ -1,5 +1,6 @@
 .primary,
-.secondary {
+.secondary,
+.danger {
   min-height: 2.75rem;
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--line-strong);
@@ -25,9 +26,30 @@
   background: var(--ink-deep);
 }
 
+.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-ink);
+}
+
+.danger:hover {
+  background: var(--danger-deep);
+}
+
+/* Looks like the links beside it, with padding for a comfortable target. */
+.link {
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+}
+
 /* Stays focusable, so keyboard users don't lose their place. */
 .primary[aria-disabled='true'],
-.secondary[aria-disabled='true'] {
+.secondary[aria-disabled='true'],
+.danger[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
 }
