@@ -1,0 +1,96 @@
+:root {
+  /* Surfaces */
+  --paper: #f5eee1;
+  --card: #fffdf8;
+  --envelope: #fffefa;
+
+  /* Text and accent. All meet WCAG AA on every surface above. */
+  --text: #2b2822;
+  --text-muted: #5f5748;
+  --ink: #1f3b6d;
+  --ink-deep: #162c54;
+  --ink-wash: #e6eaf2;
+  --on-ink: #fffdf8;
+  --danger: #962d22;
+
+  --line: #ddd1bb;
+  /* Edges of controls, at least 3:1 against the surfaces. */
+  --line-strong: #8b806c;
+
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --sans: 'Avenir Next', Avenir, 'Segoe UI', system-ui, sans-serif;
+
+  --text-small: 0.875rem;
+  --text-large: 1.1875rem;
+  --text-title: 1.375rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+
+  --radius: 0.5rem;
+  --radius-large: 0.875rem;
+  --shadow-card: 0 1px 2px rgb(84 66 33 / 7%), 0 6px 20px rgb(84 66 33 / 6%);
+  --shadow-envelope: 0 1px 2px rgb(84 66 33 / 22%), 0 8px 16px rgb(84 66 33 / 10%),
+    0 28px 56px rgb(84 66 33 / 16%);
+  --quick: 140ms ease-out;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font: 1rem/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

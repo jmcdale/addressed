@@ -2,4 +2,39 @@
 
 Turn a list of addresses into print-ready PDFs of envelopes and labels, right in your browser. Your addresses never leave your device.
 
-Not built yet. See the [product brief](docs/brief.md) for what's planned and [future features](docs/future-features.md) for what comes later.
+In progress: so far it prints sample addresses on A7 envelopes. See the [product brief](docs/brief.md) for what's planned and [future features](docs/future-features.md) for what comes later.
+
+## Run it
+
+You need Node 22 or later.
+
+```sh
+npm install
+npm run dev
+```
+
+Then open the address it prints, which ends in `/addressed/`.
+
+## Test and build
+
+| Command | What it does |
+|---|---|
+| `npm run typecheck` | Checks types |
+| `npm test` | Runs the layout and real-PDF tests |
+| `npm run build` | Builds the static site into `dist/`, to be served under `/addressed/` |
+| `npm run preview` | Serves the last build |
+| `npm run e2e` | Builds the app and tests it in Chromium. Run `npx playwright install chromium` once first |
+
+Set `PORT` to choose the port for `dev`, `preview` or `e2e`, such as `PORT=4320 npm run e2e`. The browser tests never reuse a running server, so give each checkout its own port.
+
+To look at a real PDF, run `PDF_OUT=sample.pdf npm test`.
+
+## How it fits together
+
+- `src/core/` decides what is printed where. `layout()` is a pure function that returns pages of positioned text, in points from the bottom left.
+- `src/preview/` and `src/pdf/` only draw that result, so they can't disagree.
+- `src/fonts/` reads each font file once, for measuring, previewing and embedding alike.
+
+## License
+
+[MIT](LICENSE). Bundled fonts keep their own licenses, found beside each font in `src/fonts/`.
