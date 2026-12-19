@@ -66,6 +66,10 @@ test('replaces the mailing list only after confirmation, and remembers ready-mad
   const returnAddress = page.getByRole('textbox', { name: 'Your name and address' });
   await format.selectOption('no10');
   await returnAddress.fill('Imogen Pretend\n3 Fictional Row');
+  await page.getByLabel('Font').selectOption('eb-garamond');
+  await page.getByLabel('Size').fill('16');
+  await page.getByLabel('Center').press('Space');
+  await page.getByLabel('Blue').press('Space');
   const open = page.getByRole('button', { name: 'Import a new list' });
   await open.click();
   await paste(page, 'Wren Invented\n9 Hypothetical Hill\nSupposeburg, WA 00345');
@@ -87,6 +91,10 @@ test('replaces the mailing list only after confirmation, and remembers ready-mad
   await expect(rows(page)).toHaveText(['Wren Invented9 Hypothetical Hill, Supposeburg, WA 00345']);
   await expect(format).toHaveValue('no10');
   await expect(returnAddress).toHaveValue('Imogen Pretend\n3 Fictional Row');
+  await expect(page.getByLabel('Font')).toHaveValue('eb-garamond');
+  await expect(page.getByLabel('Size')).toHaveValue('16');
+  await expect(page.getByLabel('Center')).toBeChecked();
+  await expect(page.getByLabel('Blue')).toBeChecked();
 });
 
 test('imports chosen and dropped files', async ({ page }) => {
