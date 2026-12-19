@@ -1,4 +1,5 @@
 import { addressLines, type Address, type SeparateFields } from '../core/recipient';
+import { isExportHeader } from '../mailing-list/exportCsv';
 import { cleanText } from './cleanText';
 import { detectHeaderRow, detectUses, namePosition, type ColumnUse } from './detectColumns';
 import { parseColumns, type Row } from './parseColumns';
@@ -62,13 +63,19 @@ export function importList(text: string, corrections: Corrections = {}): ImportR
 }
 
 /** Anything goes in an address, but without headers, a whole list without a number isn't one. */
-function hasAddresses({ recipients, headerRow }: ImportResult): boolean {
+function hasAddresses({ recipients, headerRow, rows }: ImportResult): boolean {
+  if (headerRow !== null && isExportHeader(rows[headerRow] ?? [])) return recipients.length > 0;
   const printed = recipients.map(addressLines).filter((lines) => lines.length > 1);
   const some = (pattern: RegExp) => printed.some((lines) => pattern.test(lines.join()));
   return some(/\p{L}/u) && (headerRow !== null || some(/\d/));
 }
 
 function detectKind(text: string): { kind: ListKind; delimiter: string } {
+  const exported = [',', '\t', ';', '|'].find((delimiter) =>
+    isExportHeader(parseColumns(text, delimiter)[0]?.cells ?? []),
+  );
+  if (exported) return { kind: 'columns', delimiter: exported };
+
   const candidates = ['\t', ';', '|', ',']
     .map((delimiter) => {
       const rows = parseColumns(text, delimiter);
@@ -156,7 +163,9 @@ function importColumns(text: string, delimiter: string, corrections: Corrections
     samples: body.flatMap(({ cells }) => cells[index] || []).slice(0, sampleCount),
     use,
   }));
-  const read = body.map((row) => ({ row, address: readRow(row, columns) }));
+  // An exported list already has everything in its own field.
+  const exported = isExportHeader(headers ?? []);
+  const read = body.map((row) => ({ row, address: readRow(row, columns, exported) }));
   const empty = read.filter(({ address }) => addressLines(address).length === 0);
 
   const warnings: string[] = [];
@@ -202,7 +211,7 @@ function describeEmptyRows(numbers: number[]): string {
   return `${numbers.length} rows have ${reason}, so they’re left out: ${listed}.`;
 }
 
-function readRow({ cells }: Row, columns: Column[]): Address {
+function readRow({ cells }: Row, columns: Column[], exported: boolean): Address {
   const cellsFor = (use: ColumnUse) =>
     columns.flatMap((column) => (column.use === use ? cells[column.index] || [] : []));
   const text = (use: ColumnUse, separator: string) => oneLine(cellsFor(use).join(separator));
@@ -210,7 +219,7 @@ function readRow({ cells }: Row, columns: Column[]): Address {
   const names = columns
     .filter(({ use }) => use === 'name')
     .toSorted((a, b) => namePosition(a.header) - namePosition(b.header));
-  const fields = splitShared({
+  const joined = {
     name: oneLine(names.map(({ index }) => cells[index] ?? '').join(' ')),
     // Still with its line breaks, which splitShared needs.
     address: cellsFor('address').join('\n'),
@@ -218,7 +227,8 @@ function readRow({ cells }: Row, columns: Column[]): Address {
     city: text('city', ' '),
     state: text('state', ' '),
     zip: text('zip', ' '),
-  });
+  };
+  const fields = exported ? splitStreet(joined) : splitShared(joined);
 
   if (!columns.some(({ use }) => use === 'lines')) return fields;
   return { lines: [...addressLines(fields), ...cellsFor('lines').flatMap(splitLines)] };
@@ -227,21 +237,24 @@ function readRow({ cells }: Row, columns: Column[]): Address {
 /** Separates fields that share a cell, such as "Testville, OR 00123" in the city column. */
 function splitShared(fields: SeparateFields): SeparateFields {
   const { city, state, zip } = fields;
-  const street = splitLines(fields.address);
 
   if (!city && !state && !zip) {
-    const [, address, ...place] = wholeAddress.exec(street.join(', ')) ?? [];
+    const street = splitLines(fields.address).join(', ');
+    const [, address, ...place] = wholeAddress.exec(street) ?? [];
     if (address) return { ...fields, address, ...placeFrom(place) };
   }
-  // A second line in the street's own cell.
-  const [address = '', ...more] = street;
-  const address2 = [...more, fields.address2].filter(Boolean).join(', ');
-  const result = { ...fields, address, address2 };
+  const result = splitStreet(fields);
 
   const shared = !state && !zip && cityStateZip.exec(city);
   if (shared) return { ...result, ...placeFrom(shared.slice(1)) };
   const [, stateOnly, sharedZip] = (!zip && stateAndMaybeZip.exec(state)) || [];
   return stateOnly && sharedZip ? { ...result, state: stateOnly, zip: sharedZip } : result;
+}
+
+/** Moves a second line in the street's own cell to the second address line. */
+function splitStreet(fields: SeparateFields): SeparateFields {
+  const [address = '', ...more] = splitLines(fields.address);
+  return { ...fields, address, address2: [...more, fields.address2].filter(Boolean).join(', ') };
 }
 
 function placeFrom([city = '', state = '', zip = '']: string[]) {

@@ -34,6 +34,22 @@ describe('a mailing list exported as CSV', () => {
     expect(importAgain(...addresses)).toMatchObject({ recipients: addresses, warnings: [] });
   });
 
+  it.each([
+    ['ready-made lines', [{ lines: ['Wren Invented'] }, { lines: ['Barnaby; Notreal'] }, { lines: ['A; B'] }]],
+    ['separate fields', [{ ...household, address: '', city: '', state: '', zip: '' }]],
+  ])('is recognized with only one line for each recipient, in %s', (_, addresses) => {
+    expect(importAgain(...addresses)).toMatchObject({ recipients: addresses, warnings: [] });
+  });
+
+  it.each([
+    { address: '12 Sample Street, Testville, OR 00123', city: '', state: '', zip: '' },
+    { city: 'Testville, OR 00123', state: '', zip: '' },
+    { state: 'OR 00123', zip: '' },
+  ])('keeps an address that was typed into one field in that field: %o', (changes) => {
+    const address = { ...household, ...changes };
+    expect(importAgain(address).recipients).toEqual([address]);
+  });
+
   it('keeps every line of a cell that had line breaks', () => {
     const { recipients } = importList(
       'Name,Street,City,State,Zip\nWren Invented,"9 Hypothetical Hill\nUnit 12",Supposeburg,WA,00345',

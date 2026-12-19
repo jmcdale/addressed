@@ -11,6 +11,16 @@ const fieldHeaders = {
 };
 const fields = Object.keys(fieldHeaders) as (keyof typeof fieldHeaders)[];
 
+const lineHeader = (index: number) => `Line ${index + 1}`;
+
+/** True for exactly the header row that exporting writes, so that importing needn't guess. */
+export function isExportHeader(cells: string[]): boolean {
+  const names = Object.values(fieldHeaders);
+  const hasFields = names.every((name, index) => cells[index] === name);
+  const lines = hasFields ? cells.slice(names.length) : cells;
+  return cells.length > 0 && lines.every((cell, index) => cell === lineHeader(index));
+}
+
 /** The whole mailing list, with headers that importing recognizes. */
 export function exportCsv(recipients: Recipient[]): string {
   const hasFields = recipients.some(({ lines }) => !lines);
@@ -22,7 +32,7 @@ export function exportCsv(recipients: Recipient[]): string {
 
   const headers = [
     ...(hasFields ? Object.values(fieldHeaders) : []),
-    ...lineNumbers.map((index) => `Line ${index + 1}`),
+    ...lineNumbers.map(lineHeader),
   ];
   const rows = recipients.map((recipient) => {
     const lines = recipient.lines ? addressLines(recipient) : [];
