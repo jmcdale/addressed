@@ -1,0 +1,103 @@
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.printer {
+  fill: var(--ink);
+}
+
+.printerName,
+.caption,
+.top {
+  font: 600 12px var(--sans);
+  text-anchor: middle;
+}
+
+.printerName {
+  fill: var(--on-ink);
+}
+
+.caption {
+  fill: var(--text);
+}
+
+.top {
+  fill: var(--text);
+  stroke: var(--envelope);
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+
+.way,
+.first {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.paper {
+  fill: var(--envelope);
+  stroke: var(--line-strong);
+}
+
+/* Shaded, so that a side without printing doesn't look like a blank front. */
+.back .paper {
+  fill: #eadfc9;
+}
+
+.back + .top {
+  stroke: #eadfc9;
+}
+
+.flap {
+  fill: #f5eddd;
+  stroke: var(--text-muted);
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+}
+
+.seam {
+  fill: none;
+  stroke: var(--line-strong);
+}
+
+.address,
+.sender {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2px;
+}
+
+.sender {
+  stroke-width: 1.25px;
+}
+
+.stamp {
+  fill: var(--ink-wash);
+  stroke: var(--ink);
+}
+
+.label {
+  fill: var(--ink-wash);
+  stroke: var(--line-strong);
+  stroke-width: 0.5px;
+}
+
+/* The arrow that the user draws is red wherever it appears. */
+.pen,
+.penHead {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 3.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Drawn on the other side, so seen as if through the paper. */
+.through .pen {
+  stroke-dasharray: 2 5;
+}

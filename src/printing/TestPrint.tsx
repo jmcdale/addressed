@@ -10,10 +10,11 @@ interface TestPrintProps {
   font: AddressFont;
   /** False while there is nothing to print, or while the chosen font loads. */
   ready: boolean;
+  variant?: 'link' | 'secondary';
 }
 
 /** Downloads one page with the first address, marked as a test and with each edge named. */
-export function TestPrint({ layoutInput, font, ready }: TestPrintProps) {
+export function TestPrint({ layoutInput, font, ready, variant = 'link' }: TestPrintProps) {
   const { status, save } = useSavePdf();
 
   function download() {
@@ -23,9 +24,9 @@ export function TestPrint({ layoutInput, font, ready }: TestPrintProps) {
   }
 
   return (
-    <div className={styles.test}>
+    <div className={variant === 'link' ? styles.test : styles.testStep}>
       <Button
-        variant="link"
+        variant={variant}
         aria-disabled={!ready || !layoutInput || status === 'working'}
         onClick={download}
       >

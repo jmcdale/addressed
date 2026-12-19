@@ -10,5 +10,5 @@
 - **Style**: font, size, alignment and ink color of the address text.
 - **Printer nudge**: a small horizontal and vertical shift that corrects for how a printer feeds paper. Remembered per format.
 - **Test print**: a one-page PDF using the first recipient who will be printed, with the page's edges named.
-- **Loading guide**: the remembered answer to which side faces up and which edge goes into the printer first, learned from a test print. Remembered per format.
+- **Loading guide**: the remembered answer to which side faces up and which edge goes into the printer first, learned from a test print. Remembered per format, and per size for custom envelopes.
 - **Warning**: a problem with a recipient that the user should look at, such as a missing field or text that won't fit. Warnings never remove a recipient.
