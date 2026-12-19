@@ -29,7 +29,7 @@ export function FormatPanel({ choice, onChange }: FormatPanelProps) {
               {format.name}, {describeSize(format)}
             </option>
           ))}
-          <option value={CUSTOM_ENVELOPE_ID}>Custom envelope</option>
+          <option value={CUSTOM_ENVELOPE_ID}>Custom size</option>
         </select>
       </div>
       {choice.formatId === CUSTOM_ENVELOPE_ID && (
@@ -74,9 +74,9 @@ function InchesField({ label, limits, value, onChange }: InchesFieldProps) {
         aria-describedby={`${id}-hint`}
         onChange={(event) => onChange(event.target.value)}
       />
-      {/* The limits are always shown, so a mistake changes the words without moving anything. */}
+      {/* Always one short line, so that a mistake changes the words without moving anything. */}
       <p id={`${id}-hint`} aria-live="polite" className={invalid ? styles.error : styles.hint}>
-        {invalid ? 'Enter a number from' : 'From'} {limits.min} to {limits.max}
+        {invalid ? 'Must be' : 'From'} {limits.min} to {limits.max}
       </p>
     </div>
   );

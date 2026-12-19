@@ -9,7 +9,9 @@
 
 .stage {
   width: 100%;
-  min-width: min(100%, 20rem);
+  /* Fits the window's height, but never less than 14.5rem tall if there is the width for it. */
+  min-width: min(100%, 14.5rem * var(--ratio));
+  max-width: calc((100vh - 17rem) * var(--ratio));
 }
 
 .pager {

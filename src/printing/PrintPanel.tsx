@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../app/Button';
-import { describeSize, type Format } from '../core/formats';
+import { describePaper, type Format } from '../core/formats';
 import type { LayoutResult } from '../core/layout';
 import type { AddressFont } from '../fonts/openFont';
 import { savePdf } from './savePdf';
@@ -57,7 +57,7 @@ export function PrintPanel({ layout, font, format }: PrintPanelProps) {
         <div>
           <dt>Paper size</dt>
           <dd>
-            {format ? `${format.name}, ${describeSize(format)}` : 'Needs a valid size'}
+            {format ? describePaper(format) : 'Needs a valid size'}
           </dd>
         </div>
       </dl>

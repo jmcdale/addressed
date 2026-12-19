@@ -57,7 +57,7 @@ test('only prints a custom envelope within the limits', async ({ page }) => {
 
   for (const unusable of ['', 'wide', '4.99', '13.01', '-7', '1e1', '0x8']) {
     await width.fill(unusable);
-    await expect(width).toHaveAccessibleDescription('Enter a number from 5 to 13');
+    await expect(width).toHaveAccessibleDescription('Must be 5 to 13');
     await expect(width).toHaveAttribute('aria-invalid', 'true');
     await expect(downloadButton).toHaveAttribute('aria-disabled', 'true');
   }
@@ -70,7 +70,7 @@ test('only prints a custom envelope within the limits', async ({ page }) => {
   await expect(width).toHaveValue('0x8');
   await width.fill('13');
   await height.fill('3.4');
-  await expect(height).toHaveAccessibleDescription('Enter a number from 3.5 to 10');
+  await expect(height).toHaveAccessibleDescription('Must be 3.5 to 10');
   await height.fill('3.5');
   await expect(printPanel(page)).toContainText('Custom envelope, 13 × 3.5 in');
   expect(downloads).toBe(0);
