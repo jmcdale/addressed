@@ -42,8 +42,9 @@ for (const [what, sections] of [
       const format = await box(region(page, 'Format'));
       expect((await box(print)).y - format.y).toBeGreaterThan(settings);
     };
+    // Leaves room for a system font with wide letters, as on Linux, which takes the print panel another line.
     // A label sheet scrolls, so it can do with less.
-    await check(what === 'envelopes' ? 260 : 220, 330);
+    await check(what === 'envelopes' ? 240 : 220, 330);
     await expect(print).toContainText(`Starting from ${longName}, 2 of 4`);
     await print.getByText(/warnings? to check/).click();
     await check(150, 180);
