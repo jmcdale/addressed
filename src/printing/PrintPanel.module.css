@@ -46,3 +46,12 @@
   font-weight: 600;
   text-align: center;
 }
+
+/* Quieter than the download it comes before. */
+.test {
+  text-align: center;
+}
+
+.test button {
+  min-height: 2rem;
+}

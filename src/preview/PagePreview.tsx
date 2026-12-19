@@ -12,7 +12,8 @@ interface PagePreviewProps {
  * so the browser's text shaping can't make it differ from the PDF.
  */
 export const PagePreview = memo(function PagePreview({ page, font }: PagePreviewProps) {
-  const { width, height, texts, labels = [] } = page;
+  const { width, height, texts } = page;
+  const clips = [...new Set(texts.flatMap(({ clip }) => clip ?? []))];
   const id = useId();
   return (
     <svg
@@ -20,15 +21,15 @@ export const PagePreview = memo(function PagePreview({ page, font }: PagePreview
       role="img"
       aria-label={texts.map((line) => line.text).join(', ')}
     >
-      {labels.map(({ box }, index) => (
+      {clips.map((clip, index) => (
         <clipPath key={index} id={`${id}-${index}`}>
-          <rect {...box} />
+          <rect {...clip} />
         </clipPath>
       ))}
       {/* The only place y is flipped: PDF points count up from the bottom, SVG counts down. */}
       <g transform={`translate(0 ${height}) scale(1 -1)`}>
         {texts.map(({ text, x, y, size, color, clip }, index) => (
-          <g key={index} clipPath={clip && `url(#${id}-${labels.findIndex(({ box }) => box === clip)})`}>
+          <g key={index} clipPath={clip && `url(#${id}-${clips.indexOf(clip)})`}>
             <Line text={text} x={x} y={y} size={size} color={color} font={font} />
           </g>
         ))}

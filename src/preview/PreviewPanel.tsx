@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Button } from '../app/Button';
 import type { LayoutResult } from '../core/layout';
+import { describeNudge, type Nudge } from '../core/nudge';
 import type { AddressFont } from '../fonts/openFont';
 import { Envelope } from './Envelope';
 import { LabelSheet } from './LabelSheet';
@@ -10,6 +11,8 @@ import styles from './PreviewPanel.module.css';
 interface PreviewPanelProps {
   layout: LayoutResult;
   font: AddressFont;
+  /** Already part of the layout. Only explained here. */
+  nudge: Nudge;
   pageIndex: number;
   onPageChange: (pageIndex: number) => void;
   selectedId: string | undefined;
@@ -19,7 +22,9 @@ interface PreviewPanelProps {
 }
 
 export function PreviewPanel(props: PreviewPanelProps) {
-  const { layout, font, pageIndex, onPageChange, selectedId, startLabel, onStartLabelChange } = props;
+  const { layout, font, nudge, pageIndex, onPageChange } = props;
+  const { selectedId, startLabel, onStartLabelChange } = props;
+  const shift = describeNudge(nudge);
   const count = layout.pages.length;
   const page = layout.pages[pageIndex];
   if (!page) return null;
@@ -80,6 +85,11 @@ export function PreviewPanel(props: PreviewPanelProps) {
           </p>
         ))}
       </div>
+      {shift && (
+        <p className={styles.nudge}>
+          Shown as in the PDF, moved {shift} to correct for your printer.
+        </p>
+      )}
       <div className={styles.pager}>
         <Button aria-disabled={isFirst} onClick={() => !isFirst && onPageChange(pageIndex - 1)}>
           <span aria-hidden="true">← </span>Previous
