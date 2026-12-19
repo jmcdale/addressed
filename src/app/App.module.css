@@ -107,6 +107,15 @@
   .controls > .settings {
     flex-shrink: 1;
   }
+
+  /* An open list of warnings needs room, but the settings it leads to must stay usable. */
+  .controls:has(> :not(.settings) details[open]) {
+    overflow-y: auto;
+  }
+
+  .controls:has(> :not(.settings) details[open]) > .settings {
+    min-height: 12rem;
+  }
 }
 
 @media (max-width: 68rem) {

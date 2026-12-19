@@ -78,7 +78,7 @@ test('follows the font, and warns about the return address beside its field', as
   await count(page, '2 warnings to check').press('Enter');
   await print(page).getByRole('button', { name: /^Imogen.*Too long to fit/ }).press('Enter');
   await expect(field).toBeFocused();
-  await expect(field).toBeInViewport();
+  await expect(field).toBeInViewport({ ratio: 0.9 });
   await field.fill('Imogen Pretend');
   await expect(print(page)).not.toContainText('to check');
 });
