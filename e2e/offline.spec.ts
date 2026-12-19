@@ -130,7 +130,11 @@ test('moves to a new version when asked, or at the next visit, and keeps everyth
   await otherVisit.close();
   const nextVisit = await context.newPage();
   await page.close();
-  await nextVisit.goto(site.url);
-  await expect(nextVisit).toHaveTitle('Addressed');
+  // The browser may take a moment to notice that the last tab closed, so an instant visit can be too early.
+  await expect(async () => {
+    await nextVisit.goto('about:blank');
+    await nextVisit.goto(site.url);
+    await expect(nextVisit).toHaveTitle('Addressed', { timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   await expect(nextVisit.getByRole('checkbox', { name: 'Print Barnaby Notreal' })).not.toBeChecked();
 });
