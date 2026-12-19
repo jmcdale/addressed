@@ -2,11 +2,9 @@ import { useRef, useState } from 'react';
 import { Button } from '../app/Button';
 import { describePaper, type Format } from '../core/formats';
 import type { LayoutResult } from '../core/layout';
-import { includedRecipients } from '../core/inclusion';
-import type { Recipient } from '../core/recipient';
 import type { AddressFont } from '../fonts/openFont';
 import { savePdf } from './savePdf';
-import { nobodyId, WhoPrints } from './WhoPrints';
+import { WhoPrints, type WhoPrintsProps } from './WhoPrints';
 import styles from './PrintPanel.module.css';
 
 interface PrintPanelProps {
@@ -16,21 +14,24 @@ interface PrintPanelProps {
   format: Format | undefined;
   /** False while the chosen font loads, when the layout still uses the previous one. */
   ready: boolean;
-  mailingList: Recipient[];
-  startId: string | undefined;
-  onReveal: (recipientId: string) => void;
-  onBackToEveryone: () => void;
+  /** Why there is nothing to print, with what to do about it. */
+  blocked?: string;
+  /** Missing when nobody from the mailing list is printed. */
+  who?: WhoPrintsProps;
 }
 
-export function PrintPanel(props: PrintPanelProps) {
-  const { layout, font, format, ready, mailingList, startId, onReveal, onBackToEveryone } = props;
-  const nobody = includedRecipients(mailingList, startId).length === 0;
-  const blocked = !ready || !format || nobody;
+/** Such as "35 labels on 2 sheets". Blank labels don't count. */
+function describeLabelCount({ pages }: LayoutResult): string {
+  const labels = pages.flatMap((page) => page.labels ?? []).filter(({ lines }) => lines).length;
+  return `${labels} ${labels === 1 ? 'label' : 'labels'} on ${pages.length} ${pages.length === 1 ? 'sheet' : 'sheets'}`;
+}
+
+export function PrintPanel({ layout, font, format, ready, blocked, who }: PrintPanelProps) {
   const downloadButton = useRef<HTMLButtonElement>(null);
   const [status, setStatus] = useState<'idle' | 'working' | 'failed'>('idle');
 
   async function download() {
-    if (blocked || status === 'working' || !layout) return;
+    if (!ready || status === 'working' || !layout || !format || blocked) return;
     setStatus('working');
     try {
       await savePdf(layout, font, `addressed-${format.id}.pdf`);
@@ -43,21 +44,21 @@ export function PrintPanel(props: PrintPanelProps) {
   return (
     <section className={styles.panel} aria-labelledby="print-heading">
       <h2 id="print-heading">Print</h2>
-      <WhoPrints
-        mailingList={mailingList}
-        startId={startId}
-        onReveal={onReveal}
-        onBackToEveryone={() => {
-          onBackToEveryone();
-          // The button that was pressed is about to disappear.
-          downloadButton.current?.focus();
-        }}
-      />
+      {who && (
+        <WhoPrints
+          {...who}
+          onBackToEveryone={() => {
+            who.onBackToEveryone();
+            // The button that was pressed is about to disappear.
+            downloadButton.current?.focus();
+          }}
+        />
+      )}
       <Button
         ref={downloadButton}
         variant="primary"
-        aria-disabled={blocked || status === 'working'}
-        aria-describedby={format ? (nobody ? nobodyId : undefined) : 'print-blocked'}
+        aria-disabled={!ready || status === 'working' || !!blocked}
+        aria-describedby={blocked ? 'print-blocked' : undefined}
         onClick={download}
       >
         Download PDF
@@ -67,10 +68,13 @@ export function PrintPanel(props: PrintPanelProps) {
           The PDF couldn’t be created. Check your connection, then try again.
         </p>
       )}
-      {!format && (
+      {blocked && (
         <p id="print-blocked" className={styles.error}>
-          Correct the envelope size to download.
+          {blocked}
         </p>
+      )}
+      {layout && format?.kind === 'labelSheet' && !blocked && (
+        <p className={styles.count}>{describeLabelCount(layout)}</p>
       )}
       <p className={styles.intro}>In your print dialog, choose:</p>
       <dl className={styles.settings}>

@@ -29,7 +29,3 @@
   color: var(--text-muted);
   font-size: var(--text-small);
 }
-
-.nobody {
-  color: var(--danger);
-}

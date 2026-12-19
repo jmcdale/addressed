@@ -1,11 +1,14 @@
 import { useMemo, useRef, useState } from 'react';
+import { includedRecipients } from '../core/inclusion';
 import { layout } from '../core/layout';
 import type { Recipient } from '../core/recipient';
-import type { StyleKind } from '../core/style';
+import { returnAddressLines } from '../core/returnAddress';
+import { defaultStyles, type StyleKind } from '../core/style';
 import { bundledFonts } from '../fonts/bundledFonts';
 import { useAddressFont } from '../fonts/useAddressFont';
 import { FormatPanel } from '../format/FormatPanel';
 import { chosenFormat, rememberedFormat } from '../format/rememberedFormat';
+import { rememberedLabelSheet } from '../format/rememberedLabelSheet';
 import { rememberedReturnAddress } from '../format/rememberedReturnAddress';
 import { ReturnAddressPanel } from '../format/ReturnAddressPanel';
 import { ImportAddresses } from '../import/ImportAddresses';
@@ -17,6 +20,7 @@ import { NotPrinted } from '../preview/NotPrinted';
 import { PreviewPanel } from '../preview/PreviewPanel';
 import { rememberedPreviewRecipient } from '../preview/rememberedRecipient';
 import { PrintPanel } from '../printing/PrintPanel';
+import { describeNobody } from '../printing/WhoPrints';
 import { useRemembered, useSavingWorks } from '../storage/remembered';
 import { rememberedStyles } from '../style/rememberedStyle';
 import { StylePanel } from '../style/StylePanel';
@@ -32,6 +36,7 @@ export function App() {
   const [importing, setImporting] = useState(false);
   const [formatChoice, setFormatChoice] = useRemembered(rememberedFormat);
   const [returnAddress, setReturnAddress] = useRemembered(rememberedReturnAddress);
+  const [labelSheet, setLabelSheet] = useRemembered(rememberedLabelSheet);
   const savingWorks = useSavingWorks();
   // What was stored may no longer match the list.
   const selected = mailingList.find(({ id }) => id === previewId) ?? mailingList[0];
@@ -47,14 +52,52 @@ export function App() {
     () =>
       font &&
       format &&
-      layout({ recipients: mailingList, startId, format, style, font, returnAddress }),
-    [mailingList, startId, format, style, font, returnAddress],
+      layout({
+        recipients: mailingList,
+        startId,
+        format,
+        style,
+        font,
+        returnAddress,
+        labelContent: labelSheet.content,
+        startLabel: labelSheet.startLabel,
+      }),
+    [mailingList, startId, format, style, font, returnAddress, labelSheet],
   );
 
   const pages = result?.pages ?? [];
   const selectedPage = pages.findIndex((page) => page.recipientIds.some((id) => id === selectedId));
   const showPage = (index: number) => setPreviewId(pages[index]?.recipientIds[0]);
 
+  const onLabels = format?.kind === 'labelSheet';
+  const returnAddressLabels = onLabels && labelSheet.content === 'returnAddress';
+  const needsReturnAddress = returnAddressLabels && returnAddressLines(returnAddress).length === 0;
+  const nobody = !returnAddressLabels && includedRecipients(mailingList, startId).length === 0;
+  const blocked = !format
+    ? 'Correct the envelope size to download.'
+    : needsReturnAddress
+      ? 'Enter your return address to download.'
+      : nobody
+        ? describeNobody(mailingList, startId)
+        : undefined;
+  // Someone who is left out has no envelope to show, but a sheet is still worth seeing.
+  const notPrinted = selectedPage === -1 && (nobody || format?.kind === 'envelope');
+
+  /** The first page after the selected recipient's place in the list, or else the last. */
+  function nearestPage() {
+    const position = mailingList.findIndex(({ id }) => id === selectedId);
+    const after = new Set(mailingList.slice(position).map(({ id }) => id));
+    const next = pages.findIndex((page) => page.recipientIds.some((id) => after.has(id)));
+    return next === -1 ? pages.length - 1 : next;
+  }
+
+  function changeStartLabel(startLabel: number) {
+    setLabelSheet({ ...labelSheet, startLabel });
+    // Whoever was selected may move to another sheet, so stay on the first one.
+    if (pages[0]?.recipientIds[0]) setPreviewId(pages[0].recipientIds[0]);
+  }
+
+  const returnAddressField = useRef<HTMLTextAreaElement>(null);
   const list = useRef<MailingListHandle>(null);
   const main = useRef<HTMLElement>(null);
   function replaceMailingList(recipients: Recipient[]) {
@@ -89,7 +132,8 @@ export function App() {
         {mailingList.length === 0 ? (
           <Welcome
             font={font}
-            style={style}
+            // The picture is of an envelope, whatever was printed last.
+            style={styleKind === 'envelope' ? style : { ...defaultStyles.envelope, font: style.font }}
             onImport={() => setImporting(true)}
             onTrySample={() => replaceMailingList(sampleRecipients)}
           />
@@ -101,13 +145,21 @@ export function App() {
               ref={list}
               mailingList={mailingList}
               startId={startId}
+              printing={!returnAddressLabels}
               selectedId={selectedId}
               onSelect={setPreviewId}
               onChange={setMailingList}
               onStartFrom={setStartId}
               onImport={() => setImporting(true)}
             />
-            {result && selected && selectedPage === -1 ? (
+            {needsReturnAddress ? (
+              <NoPreview>
+                <p>A sheet of your return address will appear here.</p>
+                <Button onClick={() => returnAddressField.current?.focus()}>
+                  Enter your return address
+                </Button>
+              </NoPreview>
+            ) : result && selected && notPrinted ? (
               <NotPrinted
                 recipient={selected}
                 mailingList={mailingList}
@@ -119,19 +171,42 @@ export function App() {
               <PreviewPanel
                 layout={result}
                 font={font}
-                pageIndex={selectedPage}
+                pageIndex={selectedPage === -1 ? nearestPage() : selectedPage}
                 onPageChange={showPage}
+                selectedId={selectedId}
+                startLabel={labelSheet.startLabel}
+                onStartLabelChange={changeStartLabel}
               />
             ) : format ? (
               // Holds the place of the preview until the font has loaded.
               <div />
             ) : (
-              <NoPreview />
+              <NoPreview>
+                <p>
+                  Your envelope will appear here once its width and height are within the limits.
+                </p>
+              </NoPreview>
             )}
             <div className={styles.controls}>
               <div className={styles.settings}>
-                <FormatPanel choice={formatChoice} onChange={setFormatChoice} />
-                <ReturnAddressPanel returnAddress={returnAddress} onChange={setReturnAddress} />
+                <FormatPanel
+                  choice={formatChoice}
+                  onChange={setFormatChoice}
+                  labelSheet={labelSheet}
+                  onLabelSheetChange={setLabelSheet}
+                />
+                {(!onLabels || returnAddressLabels) && (
+                  <ReturnAddressPanel
+                    ref={returnAddressField}
+                    returnAddress={returnAddress}
+                    hint={
+                      onLabels
+                        ? 'Fills the sheet. Envelopes use the same address.'
+                        : 'Optional. Printed small at the top left.'
+                    }
+                    onChange={setReturnAddress}
+                  />
+                )}
                 <StylePanel kind={styleKind} style={style} onChange={setStyle} />
               </div>
               {font && (
@@ -140,10 +215,18 @@ export function App() {
                   font={font}
                   format={format}
                   ready={fontStatus === 'ready'}
-                  mailingList={mailingList}
-                  startId={startId}
-                  onReveal={(id) => list.current?.reveal(id)}
-                  onBackToEveryone={() => setStartId(undefined)}
+                  blocked={blocked}
+                  // A sheet of the return address has nobody from the list on it.
+                  who={
+                    returnAddressLabels
+                      ? undefined
+                      : {
+                          mailingList,
+                          startId,
+                          onReveal: (id) => list.current?.reveal(id),
+                          onBackToEveryone: () => setStartId(undefined),
+                        }
+                  }
                 />
               )}
             </div>

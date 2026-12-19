@@ -26,6 +26,8 @@ interface MailingListPanelProps {
   ref?: Ref<MailingListHandle>;
   mailingList: Recipient[];
   startId: string | undefined;
+  /** False while only the return address is printed, and nobody on the list. */
+  printing: boolean;
   selectedId: string | undefined;
   onSelect: (id: string) => void;
   onChange: (mailingList: Recipient[]) => void;
@@ -34,7 +36,7 @@ interface MailingListPanelProps {
 }
 
 export function MailingListPanel(props: MailingListPanelProps) {
-  const { ref, mailingList, startId, selectedId, onSelect, onImport } = props;
+  const { ref, mailingList, startId, printing, selectedId, onSelect, onImport } = props;
   const [search, setSearch] = useState('');
   const [editingId, setEditingId] = useState<string>();
   const list = useRef<HTMLOListElement>(null);
@@ -103,7 +105,7 @@ export function MailingListPanel(props: MailingListPanelProps) {
       <header className={styles.header}>
         <h2 id="mailing-list-heading">Mailing list</h2>
         <p role="status">
-          {included} of {mailingList.length} to print
+          {printing ? `${included} of ${mailingList.length} to print` : 'Not printed now'}
         </p>
         <div className={styles.links}>
           <Button variant="link" onClick={onImport}>

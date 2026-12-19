@@ -127,3 +127,26 @@ test('edits ready-made lines', async ({ page }) => {
     preview(page).getByRole('img', { name: 'Wren Invented & Co, Unit 12, 9 Hypothetical Hill' }),
   ).toBeVisible();
 });
+
+test('leaves the same people out of label sheets, but not out of return address sheets', async ({
+  page,
+}) => {
+  await openSampleList(page);
+  await page.getByRole('combobox', { name: 'Printing on' }).selectOption('avery5160');
+  await preview(page).getByRole('radio', { name: /^Label 3,/ }).click();
+  await list(page).getByRole('checkbox', { name: 'Print Zoë Fictícia' }).click();
+  await list(page).getByRole('button', { name: 'Start from here: Dr. Juniper Madeup' }).press('Enter');
+  await expect(print(page)).toContainText('5 labels on 1 sheet');
+  await expect(preview(page).getByRole('radio', { name: 'Label 3, Dr. Juniper Madeup' })).toBeVisible();
+  await expect(preview(page).getByRole('radio', { name: 'Label 4, The Storybook Household' })).toBeVisible();
+
+  // Choosing someone who is left out still shows the sheet.
+  await list(page).getByRole('button', { name: /^Zoë Fictícia/ }).click();
+  await expect(preview(page).getByRole('status')).toHaveText('Sheet 1 of 1');
+
+  await page.getByRole('radio', { name: 'My return address on every label' }).press('Space');
+  await page.getByRole('textbox', { name: 'Your name and address' }).fill('Imogen Pretend');
+  await expect(print(page)).toContainText('28 labels on 1 sheet');
+  await expect(print(page)).not.toContainText('Starting from');
+  await expect(list(page).getByText('Not printed now')).toBeVisible();
+});

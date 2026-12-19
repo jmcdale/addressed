@@ -3,7 +3,7 @@ import { includedRecipients, startIndex } from '../core/inclusion';
 import { recipientName, type Recipient } from '../core/recipient';
 import styles from './WhoPrints.module.css';
 
-interface WhoPrintsProps {
+export interface WhoPrintsProps {
   mailingList: Recipient[];
   startId: string | undefined;
   /** Goes to a recipient's row in the list. */
@@ -35,20 +35,18 @@ export function WhoPrints(props: WhoPrintsProps) {
           </Button>
         </div>
       )}
-      {count > 0 ? (
+      {count > 0 && (
         <p className={styles.count}>
           Prints {count} of {mailingList.length} recipients
-        </p>
-      ) : (
-        <p id={nobodyId} role="status" className={styles.nobody}>
-          {hasStart
-            ? 'There’s nobody to print, because everyone from the start point on is skipped. Tick someone there, or go back to everyone.'
-            : 'There’s nobody to print, because everyone is skipped. Tick someone on the mailing list.'}
         </p>
       )}
     </div>
   );
 }
 
-/** Describes why the download is blocked. */
-export const nobodyId = 'nobody-to-print';
+/** Why the download is blocked when nobody is left to print. */
+export function describeNobody(mailingList: Recipient[], startId: string | undefined): string {
+  return mailingList.some(({ id }) => id === startId)
+    ? 'There’s nobody to print, because everyone from the start point on is skipped. Tick someone there, or go back to everyone.'
+    : 'There’s nobody to print, because everyone is skipped. Tick someone on the mailing list.';
+}

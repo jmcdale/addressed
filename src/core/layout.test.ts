@@ -7,6 +7,7 @@ import type { Style } from './style';
 /** Every character is half as wide as the text is tall, so widths are easy to work out by hand. */
 const font: FontMetrics = {
   widthOfText: (text, size) => text.length * size * 0.5,
+  ascent: (size) => size,
   descent: (size) => size * 0.25,
 };
 

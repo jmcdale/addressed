@@ -8,15 +8,20 @@ const SIZE_BESIDE_RECIPIENT = 0.8;
 /** How far across the envelope it may reach, leaving the top right for the stamp. */
 const WIDEST = 0.6;
 
-/** Adds the return address to every envelope, after the recipient's own lines. */
-export function withReturnAddress(
-  result: LayoutResult,
-  { format, style, font, returnAddress = '' }: LayoutInput,
-): LayoutResult {
-  const lines = returnAddress
+/** The lines to print for a return address as typed, without blank ones. */
+export function returnAddressLines(typed = ''): string[] {
+  return typed
     .split(/\r\n|\r|\n/)
     .map((line) => line.replace(/\s+/g, ' ').trim())
     .filter(Boolean);
+}
+
+/** Adds the return address to every envelope, after the recipient's own lines. */
+export function withReturnAddress(
+  result: LayoutResult,
+  { format, style, font, returnAddress }: LayoutInput,
+): LayoutResult {
+  const lines = returnAddressLines(returnAddress);
   if (format.kind !== 'envelope' || lines.length === 0) return result;
   return {
     ...result,

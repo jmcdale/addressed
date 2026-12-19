@@ -52,6 +52,7 @@ export function openFont(bytes: Uint8Array): AddressFont {
 
   return {
     bytes,
+    ascent: (size) => (font.ascent * size) / font.unitsPerEm,
     descent: (size) => (-font.descent * size) / font.unitsPerEm,
     widthOfText: (text, size) => (unitsWide(text) * size) / font.unitsPerEm,
     outline(text, size) {
