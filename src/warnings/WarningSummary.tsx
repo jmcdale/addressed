@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Button } from '../app/Button';
 import type { LayoutWarning } from '../core/layout';
+import { displayName } from '../core/recipient';
 import { describeFix, describeProblem } from './describeWarning';
 import styles from './warnings.module.css';
 
@@ -77,7 +78,7 @@ function Group(props: WarningSummaryProps & { title: string }) {
                   : onReveal(warning.recipientId)
               }
             >
-              <span className={styles.name}>{warning.name || 'Unnamed recipient'}</span>
+              <span className={styles.name}>{displayName(warning.name)}</span>
               <span className={styles.problem}>{describeProblem(warning)}</span>
               {!sharedFix && <span className={styles.fix}>{describeFix(warning)}</span>}
             </button>

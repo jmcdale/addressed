@@ -11,12 +11,11 @@ import { WhoPrints, type WhoPrintsProps } from './WhoPrints';
 import styles from './PrintPanel.module.css';
 
 interface PrintPanelProps {
-  /** Missing, like the format, while the chosen size can't be used. */
+  /** Missing while the chosen size can't be used. */
   layout: LayoutResult | undefined;
   /** What the layout was made from. The test print is made from the same. */
   layoutInput: LayoutInput | undefined;
   font: AddressFont;
-  format: Format | undefined;
   /** False while the chosen font loads, when the layout still uses the previous one. */
   ready: boolean;
   /** Why there is nothing to print, with what to do about it. */
@@ -35,7 +34,8 @@ function describeCount({ pages }: LayoutResult, format: Format, who: WhoPrintsPr
 }
 
 export function PrintPanel(props: PrintPanelProps) {
-  const { layout, layoutInput, font, format, ready, blocked, who, warnings } = props;
+  const { layout, layoutInput, font, ready, blocked, who, warnings } = props;
+  const format = layoutInput?.format;
   const downloadButton = useRef<HTMLButtonElement>(null);
   const { status, save } = useSavePdf();
 

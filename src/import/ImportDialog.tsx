@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useModal } from '../app/useModal';
 import styles from './ImportDialog.module.css';
 
 interface ImportDialogProps {
@@ -9,15 +10,7 @@ interface ImportDialogProps {
 }
 
 export function ImportDialog({ dragging, onClose, children }: ImportDialogProps) {
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  useLayoutEffect(() => {
-    const element = dialog.current;
-    if (!element?.open) element?.showModal();
-    // Closing, rather than just disappearing, returns focus to where it was.
-    return () => element?.close();
-  }, []);
-
+  const dialog = useModal();
   return (
     <dialog
       ref={dialog}

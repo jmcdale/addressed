@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
+import { addSampleList, openWithStored } from './helpers';
 
 const household = { address: '12 Sample Street', address2: '', city: 'Testville', state: 'OR', zip: '00123' };
 const mailingList = Array.from({ length: 35 }, (_, index) => ({
@@ -8,16 +9,6 @@ const mailingList = Array.from({ length: 35 }, (_, index) => ({
   id: `r${index + 1}`,
   name: `Example Family ${index + 1}`,
 }));
-
-/** Opens the app as if this had been stored on an earlier visit. */
-async function openWithStored(page: Page, sections: object) {
-  await page.goto('./');
-  await page.evaluate(
-    (record) => localStorage.setItem('addressed', record),
-    JSON.stringify({ version: 1, sections }),
-  );
-  await page.reload();
-}
 
 const preview = (page: Page) => page.getByRole('region', { name: 'Preview' });
 const printPanel = (page: Page) => page.getByRole('region', { name: 'Print' });
@@ -35,7 +26,7 @@ async function download(page: Page) {
 async function clearMyData(page: Page) {
   await page.getByRole('button', { name: 'Clear my data' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Clear my data' }).click();
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
+  await addSampleList(page);
 }
 
 test('prints label sheets from the start label chosen by keyboard, and remembers it', async ({ page }) => {
@@ -129,7 +120,7 @@ test('keeps separate styles for envelopes and labels', async ({ page }) => {
 test('keeps the label sheet choices when a new list is loaded, and ignores unusable ones', async ({ page }) => {
   const sheet = { format: { formatId: 'avery5160' }, labelSheet: { content: 'recipients', startLabel: 7 } };
   await openWithStored(page, sheet);
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
+  await addSampleList(page);
   await expect(label(page, 'Label 7, The Example Family')).toBeChecked();
   await page.getByRole('button', { name: 'Import a new list' }).click();
   await page.getByRole('textbox', { name: 'Addresses' }).fill('Wren Invented\n9 Hypothetical Hill\nSupposeburg, WA 00345');

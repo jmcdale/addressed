@@ -32,6 +32,7 @@
 }
 
 .select {
+  position: relative;
   min-width: 0;
   padding: var(--space-3) var(--space-3) var(--space-3) 0;
   border: 0;
@@ -107,28 +108,76 @@
   font-size: var(--text-small);
 }
 
-.row[data-selected] .actions {
+.row:not([data-compact]) .actions {
   grid-column: 2;
   margin-top: calc(var(--space-2) * -1);
   padding-bottom: var(--space-2);
 }
 
+.startFrom {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.startFrom svg {
+  flex: none;
+  width: 1rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /*
- * Every row has the actions. To keep the list calm they only show on the selected row, and over
- * the end of any other row while they have keyboard focus. Not while a row is pointed at: they
- * would appear under a pointer that is about to select the row.
+ * To keep the list calm, "Start from here" is only its arrow on most rows. The words are on the
+ * selected one. It has a place of its own at the end of the row, so that choosing a recipient can't
+ * press it by mistake.
  */
-.row:not([data-selected]) .actions {
+.row[data-compact] {
+  grid-template-columns: 2.5rem minmax(0, 1fr) 2.75rem;
+}
+
+.row[data-compact] .startFrom {
+  justify-content: center;
+  width: 2.75rem;
+  height: 100%;
+  color: var(--text-muted);
+}
+
+.row[data-compact] .startFrom:is(:hover, :focus-visible) {
+  background: var(--ink-wash);
+  color: var(--ink);
+}
+
+.row[data-compact] .startFrom:focus-visible {
+  outline-offset: -3px;
+}
+
+.row[data-compact] .startFrom span {
   position: absolute;
-  right: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/*
+ * Selecting a row brings its Edit button. Before that it only shows over the end of the address,
+ * while it has keyboard focus. Appearing on hover would put it under a pointer about to select.
+ */
+.row[data-compact] .edit {
+  position: absolute;
+  right: 2.75rem;
   bottom: 0.4rem;
-  padding: 0 var(--space-3) 0 var(--space-5);
+  padding-inline: var(--space-5) var(--space-2);
   background: linear-gradient(to right, transparent, var(--paper) var(--space-5));
   opacity: 0;
   pointer-events: none;
 }
 
-.row:not([data-selected]) .actions:focus-within {
+.row[data-compact] .edit:focus {
   opacity: 1;
   pointer-events: auto;
 }

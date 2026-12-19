@@ -11,4 +11,4 @@
 - **Printer nudge**: a small horizontal and vertical shift that corrects for how a printer feeds paper. Remembered per format.
 - **Test print**: a one-page PDF using the first recipient who will be printed, with the page's edges named.
 - **Loading guide**: the remembered answer to which side faces up and which edge goes into the printer first, learned from a test print. Remembered per format, and per size for custom envelopes.
-- **Warning**: a problem with a recipient that the user should look at, such as a missing field or text that won't fit. Warnings never remove a recipient.
+- **Warning**: a problem the user should look at. It can be about a recipient (such as a missing field or text that won't fit), the return address, or an import (such as rows left out, or a quotation mark that makes a row unclear). Warnings never remove a recipient.

@@ -20,21 +20,33 @@ function finished<T>(request: IDBRequest<T>): Promise<T> {
   });
 }
 
+function openDatabase(): Promise<IDBDatabase> {
+  const opening = indexedDB.open(databaseName, version);
+  opening.onupgradeneeded = () => opening.result.createObjectStore(storeName, { keyPath: 'id' });
+  return finished(opening);
+}
+
+async function runIn<T>(
+  database: IDBDatabase,
+  mode: IDBTransactionMode,
+  action: (store: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
+  const transaction = database.transaction(storeName, mode);
+  const done = new Promise<void>((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error);
+  });
+  const [result] = await Promise.all([finished(action(transaction.objectStore(storeName))), done]);
+  return result;
+}
+
 async function useStore<T>(
   mode: IDBTransactionMode,
   action: (store: IDBObjectStore) => IDBRequest<T>,
 ): Promise<T> {
-  const opening = indexedDB.open(databaseName, version);
-  opening.onupgradeneeded = () => opening.result.createObjectStore(storeName, { keyPath: 'id' });
-  const database = await finished(opening);
+  const database = await openDatabase();
   try {
-    const transaction = database.transaction(storeName, mode);
-    const done = new Promise<void>((resolve, reject) => {
-      transaction.oncomplete = () => resolve();
-      transaction.onabort = () => reject(transaction.error);
-    });
-    const [result] = await Promise.all([finished(action(transaction.objectStore(storeName))), done]);
-    return result;
+    return await runIn(database, mode, action);
   } finally {
     // An open database can't be deleted, not even by another tab.
     database.close();
@@ -53,9 +65,37 @@ export async function readStoredFonts(): Promise<StoredFont[]> {
   });
 }
 
-export const storeFont = async (font: StoredFont) => {
-  await useStore('readwrite', (store) => store.put(font));
-};
+/** A place for one font, kept from before the font is checked until it's stored. */
+export interface FontPlace {
+  /** True once any tab has started to delete the stored fonts. Storing then always fails. */
+  readonly deleted: boolean;
+  store(font: StoredFont): Promise<void>;
+  /** Always call this in the end. */
+  close(): void;
+}
+
+/**
+ * Reserves a place to store a font. The database stays open meanwhile, because the browser tells
+ * whoever has it open before it is deleted, in whichever tab that happens.
+ */
+export async function reserveFontPlace(): Promise<FontPlace> {
+  const database = await openDatabase();
+  let deleted = false;
+  database.onversionchange = () => {
+    deleted = true;
+    // The database can only be deleted once it's closed.
+    database.close();
+  };
+  return {
+    get deleted() {
+      return deleted;
+    },
+    async store(font) {
+      await runIn(database, 'readwrite', (store) => store.put(font));
+    },
+    close: () => database.close(),
+  };
+}
 
 export const deleteStoredFont = (id: string) => useStore('readwrite', (store) => store.delete(id));
 

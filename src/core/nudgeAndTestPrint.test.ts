@@ -1,17 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { fakeFont } from './fakeFont';
 import { a2, a7, avery5160, customEnvelope, customLimits, no10, type Format } from './formats';
-import { layout, type Box, type FontMetrics, type LayoutInput } from './layout';
+import { layout, type Box, type LayoutInput } from './layout';
 import { NUDGE_LIMIT } from './nudge';
 import type { Recipient } from './recipient';
 import type { Style } from './style';
 
-/** Every character is half as wide as the text is tall, so widths are easy to work out by hand. */
-const font: FontMetrics = {
-  widthOfText: (text, size) => text.length * size * 0.5,
-  ascent: (size) => size,
-  descent: (size) => size * 0.25,
-  supports: () => true,
-};
+const font = fakeFont;
 const style: Style = { font: 'any', size: 14, align: 'left', color: '#000000' };
 const family: Recipient = {
   id: 'a', name: 'The Example Family', address: '12 Sample Street', address2: '', city: 'Testville', state: 'OR', zip: '00123',
@@ -163,6 +158,20 @@ describe('a test print', () => {
               expectClear({ format, recipients: [{ id: 'a', lines }], style: { ...style, align, size }, returnAddress: sender });
     },
   );
+
+  it.each([
+    { count: 7, text: '12 Sample Street', size: 18, align: 'left', senderLines: 9 },
+    { count: 7, text: '12 Sample Street', size: 30, align: 'center', senderLines: 9 },
+    { count: 12, text: 'The Wonderfully Extended Household of Pretendsworth and Notreal', size: 14, align: 'center', senderLines: 0 },
+  ] as const)('never covers an address on a small, crowded envelope: $count lines of $size pt', (crowded) => {
+    const { count, text, size, align, senderLines } = crowded;
+    expectClear({
+      format: smallest,
+      recipients: [{ id: 'a', lines: Array(count).fill(text) }],
+      style: { ...style, align, size },
+      returnAddress: Array(senderLines).fill('The Considerably Long Sender Name of Mockton').join('\n'),
+    });
+  });
 
   it('never covers the address at any start label', () => {
     for (let startLabel = 1; startLabel <= 30; startLabel++) {

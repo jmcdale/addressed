@@ -8,6 +8,8 @@ const MARGIN = 0.28 * POINTS_PER_INCH;
 const TIGHT_BASELINE = 5;
 const NAME_SIZE = 10;
 const NOTICE_SIZE = 14;
+/** Tried in turn, until there is a place that covers nothing. Only crowded envelopes need the rest. */
+const SCALES = [1, 0.8, 0.6];
 /** How far apart the places are that are tried for a piece of text. */
 const STEP = 4;
 /** Kept clear around an address, since some letters reach outside their own width. */
@@ -34,14 +36,18 @@ function markPage(page: LayoutPage, font: FontMetrics): LayoutPage {
 
   /** Takes the first place that covers nothing, or else the one that covers least. */
   function add(text: string, size: number, places: (textWidth: number) => Place[]) {
-    const textWidth = drawnWidth(text, size, font);
     let best: { mark: PositionedText; covered: number } | undefined;
-    for (const place of places(textWidth)) {
-      const mark = placeLine({ text, ...place, size, width: textWidth, color: COLOR }, font);
-      const box = textBox(mark, font);
-      const covered = taken.reduce((sum, other) => sum + overlap(box, other), 0);
-      if (!best || covered < best.covered) best = { mark, covered };
-      if (covered === 0) break;
+    for (const scale of SCALES) {
+      const scaled = size * scale;
+      const textWidth = drawnWidth(text, scaled, font);
+      for (const place of places(textWidth)) {
+        const mark = placeLine({ text, ...place, size: scaled, width: textWidth, color: COLOR }, font);
+        const box = textBox(mark, font);
+        const covered = taken.reduce((sum, other) => sum + overlap(box, other), 0);
+        if (!best || covered < best.covered) best = { mark, covered };
+        if (covered === 0) break;
+      }
+      if (best?.covered === 0) break;
     }
     if (!best) return;
     marks.push(best.mark);
@@ -63,11 +69,9 @@ function markPage(page: LayoutPage, font: FontMetrics): LayoutPage {
   const room = width - MARGIN - left;
   const noticeSize = Math.min(NOTICE_SIZE, (NOTICE_SIZE * room) / drawnWidth(NOTICE, NOTICE_SIZE, font));
   const noticeTop = highest - font.descent(NAME_SIZE) - 2 * GAP - font.ascent(noticeSize);
+  const down = downFrom(page.labels ? height * 0.6 : noticeTop, lowest);
   add(NOTICE, noticeSize, (textWidth) =>
-    downFrom(page.labels ? height * 0.6 : noticeTop, lowest).map((y) => ({
-      x: left + (room - textWidth) / 2,
-      y,
-    })),
+    [left + (room - textWidth) / 2, ...across(textWidth)].flatMap((x) => down.map((y) => ({ x, y }))),
   );
   add('Top edge', NAME_SIZE, (textWidth) =>
     [highest, height - TIGHT_BASELINE - font.ascent(NAME_SIZE)].flatMap((y) =>

@@ -5,9 +5,11 @@ import {
   deleteAllStoredFonts,
   deleteStoredFont,
   readStoredFonts,
-  storeFont,
+  reserveFontPlace,
+  type FontPlace,
   type StoredFont,
 } from './fontStorage';
+import type { AddressFont } from './openFont';
 
 export interface LoadedFont extends StoredFont {
   /** False if the browser refused to store it, so it only lasts until the page is closed. */
@@ -45,11 +47,17 @@ const refresh = () =>
     setFonts([...stored.map((font) => ({ ...font, saved: true })), ...unsaved]);
   });
 
+/** So that a font that was still loading when everything was cleared can tell. */
+let timesCleared = 0;
+
 // Other open tabs follow along, as they do with everything else that is remembered.
 const otherTabs = new BroadcastChannel('addressed-fonts');
 otherTabs.onmessage = ({ data }) => {
-  if (data === 'cleared') setFonts([]);
-  else void refresh();
+  if (data === 'cleared') {
+    timesCleared += 1;
+    setFonts([]);
+  }
+  void refresh();
 };
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) void refresh();
@@ -63,26 +71,46 @@ function subscribe(listener: () => void) {
 
 export const useLoadedFonts = (): LoadedFonts => useSyncExternalStore(subscribe, () => state);
 
-/** Keeps a font file on this device. Rejects with `UnusableFont` if it can't be used. */
-export async function loadFont(file: File): Promise<LoadedFont> {
-  const { bytes, fullName } = await checkFontFile(file);
-  return inTurn(async () => {
-    const same = state.fonts.find((font) => haveSameBytes(font.bytes, bytes));
-    if (same) return same;
-    const font = {
-      id: crypto.randomUUID(),
-      name: unusedName(fullName ?? file.name.replace(/\.[^.]*$/, '')),
-      bytes,
-    };
-    const saved = await storeFont(font).then(
-      () => true,
-      () => false,
-    );
-    const loaded = { ...font, saved };
-    setFonts([...state.fonts, loaded]);
-    if (saved) otherTabs.postMessage('changed');
-    return loaded;
-  });
+/**
+ * Keeps a font file on this device. Rejects with `UnusableFont` if it can't be used. Resolves to
+ * undefined, and keeps nothing, if the user's data was cleared meanwhile in this tab or another.
+ */
+export async function loadFont(file: File): Promise<LoadedFont | undefined> {
+  const before = timesCleared;
+  // Undefined if the browser doesn't allow storage.
+  const place = await reserveFontPlace().catch(() => undefined);
+  const wasCleared = () => timesCleared !== before || place?.deleted;
+  try {
+    const checked = await checkFontFile(file);
+    return await inTurn(() => keepFont(file, checked, place, wasCleared));
+  } finally {
+    place?.close();
+  }
+}
+
+async function keepFont(
+  file: File,
+  { bytes, fullName }: AddressFont,
+  place: FontPlace | undefined,
+  wasCleared: () => boolean | undefined,
+): Promise<LoadedFont | undefined> {
+  if (wasCleared()) return undefined;
+  const same = state.fonts.find((font) => haveSameBytes(font.bytes, bytes));
+  if (same) return same;
+  const font = {
+    id: crypto.randomUUID(),
+    name: unusedName(fullName ?? file.name.replace(/\.[^.]*$/, '')),
+    bytes,
+  };
+  const saved = await (place?.store(font) ?? Promise.reject()).then(
+    () => true,
+    () => false,
+  );
+  if (wasCleared()) return undefined;
+  const loaded = { ...font, saved };
+  setFonts([...state.fonts, loaded]);
+  if (saved) otherTabs.postMessage('changed');
+  return loaded;
 }
 
 /** Rejects, and keeps the font, if it couldn't be removed from this device. */
@@ -96,6 +124,7 @@ export const removeFont = ({ id, saved }: LoadedFont): Promise<void> =>
 /** Resolves once no loaded font is left on this device. */
 export const clearLoadedFonts = (): Promise<void> =>
   inTurn(async () => {
+    timesCleared += 1;
     await deleteAllStoredFonts();
     setFonts([]);
     otherTabs.postMessage('cleared');

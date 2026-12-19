@@ -1,5 +1,6 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../app/Button';
+import { useModal } from '../app/useModal';
 import { CUSTOM_ENVELOPE_ID, describePaper, type Format } from '../core/formats';
 import {
   loadingInstruction,
@@ -31,17 +32,11 @@ export function LoadingGuideSetup({ format, testPrint, onFinish, onClose }: Load
   const [arrowSide, setArrowSide] = useState<LoadingAnswers['arrowSide']>();
   const [arrowEdge, setArrowEdge] = useState<PageEdge>();
   const [unanswered, setUnanswered] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useModal();
   const heading = useRef<HTMLHeadingElement>(null);
   const id = useId();
   const onLabels = format.kind === 'labelSheet';
   const paper = onLabels ? 'sheet' : 'envelope';
-
-  useLayoutEffect(() => {
-    const element = dialog.current;
-    if (!element?.open) element?.showModal();
-    return () => element?.close();
-  }, []);
 
   // Reads out each new step, and starts it from the top.
   useEffect(() => heading.current?.focus(), [step]);

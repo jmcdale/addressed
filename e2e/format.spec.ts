@@ -1,11 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
-
-async function openSampleList(page: Page) {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).press('Enter');
-}
+import { addSampleList, openSampleList, openWithStored } from './helpers';
 
 const printPanel = (page: Page) => page.getByRole('region', { name: 'Print' });
 const format = (page: Page) => page.getByRole('combobox', { name: 'Printing on' });
@@ -40,7 +36,7 @@ test('prints on the chosen envelope with a return address, and remembers both', 
 
   await page.getByRole('button', { name: 'Clear my data' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Clear my data' }).click();
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
+  await addSampleList(page);
   await expect(format(page)).toHaveValue('a7');
   await expect(page.getByRole('textbox', { name: 'Your name and address' })).toHaveValue('');
 });
@@ -86,22 +82,14 @@ test('keeps the format and return address when a new list is loaded', async ({ p
     format: { formatId: 'a2', customWidth: '6' },
     returnAddress: 'Imogen Pretend',
   };
-  await page.addInitScript(
-    (record) => localStorage.setItem('addressed', record),
-    JSON.stringify({ version: 1, sections }),
-  );
-  await openSampleList(page);
+  await openWithStored(page, sections);
+  await addSampleList(page);
   await expect(printPanel(page)).toContainText('A2 envelope, 5.75 × 4.375 in');
   await expect(picture(page)).toHaveAccessibleName(/Imogen Pretend$/);
 });
 
 test('falls back to A7 when the stored format is unknown', async ({ page }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem(
-      'addressed',
-      JSON.stringify({ version: 1, sections: { format: { formatId: 'parchment' }, returnAddress: 5 } }),
-    ),
-  );
-  await openSampleList(page);
+  await openWithStored(page, { format: { formatId: 'parchment' }, returnAddress: 5 });
+  await addSampleList(page);
   await expect(format(page)).toHaveValue('a7');
 });

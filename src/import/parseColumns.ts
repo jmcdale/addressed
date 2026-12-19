@@ -1,4 +1,5 @@
 import Papa from 'papaparse';
+import { repairQuotes } from './repairQuotes';
 
 export interface Row {
   cells: string[];
@@ -6,24 +7,20 @@ export interface Row {
   number: number;
 }
 
-/** Splits text into rows of trimmed cells, without blank rows. */
-export function parseColumns(text: string, delimiter: string): Row[] {
-  const quoted = parse(text, delimiter, '"');
-  if (quoted.errors.some(({ type }) => type === 'Quotes')) {
-    // A quotation mark without a partner can swallow every row after it. If the text makes an even
-    // table with quotation marks read as ordinary characters, then that's what they are.
-    const literal = parse(text, delimiter, '\0');
-    if (new Set(literal.rows.map(({ cells }) => cells.length)).size <= 1) return literal.rows;
-  }
-  return quoted.rows;
+export interface ParsedColumns {
+  rows: Row[];
+  /** The numbers of rows with a quotation mark that could be read in more than one way. */
+  unclearRows: number[];
 }
 
-function parse(text: string, delimiter: string, quoteChar: string) {
-  const { data, errors } = Papa.parse<string[]>(text, { delimiter, quoteChar, newline: '\n' });
+/** Splits text into rows of trimmed cells, without blank rows. */
+export function parseColumns(text: string, delimiter: string): ParsedColumns {
+  const repaired = repairQuotes(text, delimiter);
+  const { data } = Papa.parse<string[]>(repaired.text, { delimiter, quoteChar: '"', newline: '\n' });
   const rows = data
     .map((cells, index) => ({ cells: cells.map(readCell), number: index + 1 }))
     .filter(({ cells }) => cells.some(Boolean));
-  return { rows, errors };
+  return { rows, unclearRows: repaired.unclearRows };
 }
 
 function readCell(cell: string): string {

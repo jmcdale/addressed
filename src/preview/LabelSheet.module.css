@@ -13,7 +13,7 @@
   min-width: 38rem;
   aspect-ratio: var(--ratio);
   /* The backing that labels are peeled from. */
-  background: #f0e8d8;
+  background: var(--label-backing);
 }
 
 .label {
@@ -21,8 +21,8 @@
   border-radius: 0.5rem;
   background: var(--envelope);
   box-shadow:
-    0 0 0 1px rgb(84 66 33 / 20%),
-    0 1px 2px rgb(84 66 33 / 12%);
+    0 0 0 1px var(--paper-edge-strong),
+    0 1px 2px var(--paper-edge);
 }
 
 /* Already peeled off. */

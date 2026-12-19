@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openWithStored } from './helpers';
 
 const person = (id: string, name: string, changes = {}) => ({
   id,
@@ -10,16 +11,6 @@ const person = (id: string, name: string, changes = {}) => ({
   zip: '00123',
   ...changes,
 });
-
-/** Opens the app as if this had been stored on an earlier visit. */
-async function openWithStored(page: Page, sections: object) {
-  await page.goto('./');
-  await page.evaluate(
-    (record) => localStorage.setItem('addressed', record),
-    JSON.stringify({ version: 1, sections }),
-  );
-  await page.reload();
-}
 
 const list = (page: Page) => page.getByRole('region', { name: 'Mailing list' });
 const row = (page: Page, name: RegExp) => list(page).getByRole('button', { name });

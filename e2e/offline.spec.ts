@@ -5,6 +5,7 @@ import { extname, join } from 'node:path';
 import { expect, test as base, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { build } from 'vite';
+import { addSampleList, openSampleList } from './helpers';
 
 const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 
@@ -48,12 +49,6 @@ const font = (page: Page) => page.getByLabel('Font', { exact: true });
 const preview = (page: Page) => page.getByRole('region', { name: 'Preview' });
 const isStored = (page: Page) => page.evaluate(async () => void (await navigator.serviceWorker.ready));
 
-async function openSampleList(page: Page, url: string) {
-  await page.goto(url);
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
-  await isStored(page);
-}
-
 async function pagesInPdf(page: Page) {
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download PDF' }).click();
@@ -68,7 +63,7 @@ test('works without a connection after one visit, with every font', async ({ pag
   await site.goOffline();
 
   await page.reload();
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
+  await addSampleList(page);
   const drawn = new Set<string | null>();
   const ids = await font(page).locator('option').evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
   expect(ids).toHaveLength(8);
@@ -103,6 +98,7 @@ test('moves to a new version when asked, or at the next visit, and keeps everyth
   });
 
   await openSampleList(page, site.url);
+  await isStored(page);
   await page.locator('input[accept*=".otf"]').setInputFiles('src/fonts/caveat/Caveat-Regular.ttf');
   await expect(font(page).locator('option:checked')).toHaveText('Caveat Regular');
   await page.getByRole('checkbox', { name: 'Print Barnaby Notreal' }).click();

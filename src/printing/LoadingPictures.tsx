@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Format } from '../core/formats';
+import { labelsPerSheet, type Format, type LabelSheetFormat } from '../core/formats';
 import type { LoadingInstruction, PageEdge } from '../core/loadingGuide';
 import styles from './LoadingPictures.module.css';
 
@@ -29,7 +29,6 @@ export function LoadingPicture(props: { format: Format; instruction: LoadingInst
   const size = fit(format, sideways ? { width: room.height, height: room.width } : room);
   const seen = sideways ? { width: size.height, height: size.width } : size;
   const onLabels = format.kind === 'labelSheet';
-  const Face = printedSide === 'up' ? (onLabels ? SheetFront : EnvelopeFront) : onLabels ? Paper : EnvelopeBack;
   // The word stays upright, just inside the sheet's top edge.
   const top = {
     ahead: { x: 0, y: -seen.height / 2 + 14 },
@@ -46,7 +45,7 @@ export function LoadingPicture(props: { format: Format; instruction: LoadingInst
       <path className={styles.way} d="M56 41 V28 M50 33 L56 26.5 L62 33" />
       <g transform={`translate(56 ${46 + seen.height / 2})`}>
         <g transform={`rotate(${turn})`} className={printedSide === 'down' ? styles.back : undefined}>
-          <Face {...size} />
+          <Face format={format} printedSide={printedSide} {...size} />
         </g>
         {onLabels && (
           <text className={styles.top} {...top}>
@@ -57,6 +56,14 @@ export function LoadingPicture(props: { format: Format; instruction: LoadingInst
       </g>
     </Tray>
   );
+}
+
+/** The side of the paper that faces up. */
+function Face({ format, printedSide, ...size }: Size & { format: Format; printedSide: 'up' | 'down' }) {
+  if (format.kind === 'labelSheet') {
+    return printedSide === 'up' ? <SheetFront format={format} {...size} /> : <Paper {...size} />;
+  }
+  return printedSide === 'up' ? <EnvelopeFront {...size} /> : <EnvelopeBack {...size} />;
 }
 
 /** Drawing the arrow: on the side facing up, pointing into the printer. */
@@ -201,14 +208,14 @@ function EnvelopeBack({ width, height }: Size) {
   );
 }
 
-function SheetFront({ width, height }: Size) {
-  const [columns, rows] = [3, 10];
+function SheetFront({ format, width, height }: Size & { format: LabelSheetFormat }) {
+  const { columns, rows } = format;
   const across = width * 0.96;
   const down = height * 0.9;
   return (
     <>
       <Paper width={width} height={height} />
-      {Array.from({ length: columns * rows }, (_, index) => (
+      {Array.from({ length: labelsPerSheet(format) }, (_, index) => (
         <rect
           key={index}
           className={styles.label}

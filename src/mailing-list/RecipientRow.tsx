@@ -47,7 +47,11 @@ export const RecipientRow = memo(function RecipientRow(props: RecipientRowProps)
   return (
     <li className={styles.item} data-left-out={above || skipped || undefined}>
       {isStart && <p className={styles.start}>Printing starts here</p>}
-      <div className={styles.row} data-selected={selected || undefined}>
+      <div
+        className={styles.row}
+        data-selected={selected || undefined}
+        data-compact={(!selected && !isStart && !editing) || undefined}
+      >
         <label className={styles.check}>
           <input
             type="checkbox"
@@ -88,6 +92,7 @@ export const RecipientRow = memo(function RecipientRow(props: RecipientRowProps)
             <Button
               ref={editButton}
               variant="link"
+              className={styles.edit}
               aria-label={`Edit ${name}`}
               onClick={() => actions.edit(id, true)}
             >
@@ -95,10 +100,17 @@ export const RecipientRow = memo(function RecipientRow(props: RecipientRowProps)
             </Button>
             <Button
               variant="link"
+              className={styles.startFrom}
               aria-label={isStart ? undefined : `Start from here: ${name}`}
+              title={isStart ? undefined : 'Start from here'}
               onClick={() => actions.startFrom(isStart ? undefined : id)}
             >
-              {isStart ? 'Go back to everyone' : 'Start from here'}
+              {!isStart && (
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M2 2.75h12M8 6v7.25M4.75 10 8 13.25 11.25 10" />
+                </svg>
+              )}
+              <span>{isStart ? 'Go back to everyone' : 'Start from here'}</span>
             </Button>
           </div>
         )}

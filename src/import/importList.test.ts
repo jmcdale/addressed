@@ -105,6 +105,133 @@ describe('importing columns', () => {
     expect(printed(text)[2]).toEqual(barnaby);
   });
 
+  describe.each([
+    ['comma-separated text', ','],
+    ['tab-separated text', '\t'],
+    ['semicolon-separated text', ';'],
+  ])('stray quotation marks in %s', (_, delimiter) => {
+    const header = ['Name', 'Address', 'City', 'State', 'Zip'];
+    const place = ['Testville', 'OR', '00123'];
+    const example = ['The Example Family', '12 Sample Street', ...place];
+    const read = (...rows: string[][]) =>
+      importList([header, ...rows].map((row) => row.join(delimiter)).join('\n'));
+    const lines = (...rows: string[][]) => read(...rows).recipients.map(addressLines);
+    const last = 'Testville, OR 00123';
+    // Cells print on one line, so a tab within one becomes a space.
+    const mark = delimiter === '\t' ? '' : delimiter;
+
+    const strays: [string, string, string, string, string][] = [
+      ['a nickname first', '"Buddy" Fake', '1 Madeup Way', '"Buddy" Fake', '1 Madeup Way'],
+      ['two nicknames', '"Buddy" "Bud" Fake', '1 Madeup Way', '"Buddy" "Bud" Fake', '1 Madeup Way'],
+      ['a nickname in the middle', 'Jo "Buddy" Fake', '1 Madeup Way', 'Jo "Buddy" Fake', '1 Madeup Way'],
+      ['a nickname last', 'Jo "Buddy"', '1 Madeup Way', 'Jo "Buddy"', '1 Madeup Way'],
+      ['a house name first', 'Jo Fake', '"The Barn" Madeup Way', 'Jo Fake', '"The Barn" Madeup Way'],
+      ['doubled marks', '""Buddy"" Fake', '1 Madeup Way', '""Buddy"" Fake', '1 Madeup Way'],
+      ['an unclosed mark', '"Jo Fake', '1 Madeup Way', '"Jo Fake', '1 Madeup Way'],
+      ['an unclosed mark in a street', 'Jo Fake', '"1 Madeup Way', 'Jo Fake', '"1 Madeup Way'],
+      ['an inch mark', 'Jo Fake', '5" Street', 'Jo Fake', '5" Street'],
+      ['an inch mark last', 'Jo Fake', 'Unit 5"', 'Jo Fake', 'Unit 5"'],
+      ['only a mark', '" Jo Fake', '1 Madeup Way', '" Jo Fake', '1 Madeup Way'],
+    ];
+    const neighbors: [string, string[], string[]][] = [
+      ['nothing quoted', example, ['The Example Family', '12 Sample Street', last]],
+      [
+        'a quoted delimiter',
+        ['Ana Pretend', `"2 Pretend St${delimiter} Apt 3"`, ...place],
+        ['Ana Pretend', `2 Pretend St${mark} Apt 3`, last],
+      ],
+      [
+        'a quoted line break',
+        ['Ana Pretend', '"2 Pretend St\nApt 3"', ...place],
+        ['Ana Pretend', '2 Pretend St', 'Apt 3', last],
+      ],
+      [
+        'doubled marks within quotes',
+        [`"Pretend${delimiter} ""Annie"""`, '"2 Pretend St"', ...place],
+        [`Pretend${mark} "Annie"`, '2 Pretend St', last],
+      ],
+      ['an empty quoted cell', ['Ana Pretend', '2 Pretend St', '""', 'OR', '00123'], ['Ana Pretend', '2 Pretend St', 'OR 00123']],
+      ['an inch mark last', ['Ana Pretend', 'Unit 5"', ...place], ['Ana Pretend', 'Unit 5"', last]],
+      ['another stray mark', ['"Annie" Pretend', '2 Pretend St', ...place], ['"Annie" Pretend', '2 Pretend St', last]],
+    ];
+
+    for (const [what, name, address, printedName, printedAddress] of strays) {
+      const stray = [name, address, ...place];
+      const strayLines = [printedName, printedAddress, last];
+      it.each(neighbors)(`keeps recipients apart with ${what}, beside %s`, (_, row, rowLines) => {
+        expect(lines(stray, row, example)).toEqual([strayLines, rowLines, lines(example)[0]]);
+        expect(lines(row, stray, stray, row)).toEqual([rowLines, strayLines, strayLines, rowLines]);
+        // An unclosed mark, and then one that could close it, in the same column.
+        const unclear = address.startsWith('"1') && row[1]!.startsWith('Unit 5');
+        expect(read(stray, row, example).warnings).toEqual(
+          unclear ? [expect.stringMatching(/^Row 2 .*quotation mark/)] : [],
+        );
+      });
+    }
+
+    it('reads a stray mark and a quoted cell in the same row', () => {
+      const address = `"2 Pretend St${delimiter} Apt 3"`;
+      expect(lines(['"Buddy" Fake', address, ...place], example)).toEqual([
+        ['"Buddy" Fake', `2 Pretend St${mark} Apt 3`, last],
+        lines(example)[0],
+      ]);
+    });
+
+    it('reads marks that should have been doubled in a quoted cell', () => {
+      const name = `"Fake${delimiter} "Buddy" Jo"`;
+      expect(lines([name, '1 Madeup Way', ...place], example)).toEqual([
+        [`Fake${mark} "Buddy" Jo`, '1 Madeup Way', last],
+        lines(example)[0],
+      ]);
+      const address = '"The "Old" Barn\n1 Madeup Way"';
+      expect(lines(['Jo Fake', address, ...place], example)).toEqual([
+        ['Jo Fake', 'The "Old" Barn', '1 Madeup Way', last],
+        lines(example)[0],
+      ]);
+    });
+
+    it('keeps recipients apart without a header row', () => {
+      const quoted = ['Ana Pretend', `"2 Pretend St${delimiter} Apt 3"`, ...place];
+      const rows = [['"Buddy" Fake', '1 Madeup Way', ...place], quoted, ['"Jo Fake', '3 Madeup Way', ...place], example];
+      const text = rows.map((row) => row.join(delimiter)).join('\n');
+      expect(printed(text).map(([name]) => name)).toEqual([
+        '"Buddy" Fake',
+        'Ana Pretend',
+        '"Jo Fake',
+        'The Example Family',
+      ]);
+    });
+
+    it('keeps several lines in every quoted cell when there is no row without them', () => {
+      const rows = ['Ana Pretend', 'Jo Fake', 'Wren Invented'].map((name) => [name, '"2 Pretend St\nApt 3"', ...place]);
+      const text = rows.map((row) => row.join(delimiter)).join('\n');
+      expect(printed(text)).toEqual(rows.map(([name]) => [name, '2 Pretend St', 'Apt 3', last]));
+      expect(importList(text).warnings).toEqual([]);
+    });
+
+    // Each of these once lost someone without a word.
+    it.each([
+      [[['"Jo" Fake', '5" Street'], ['"Ana Pretend', 'Unit 5"']]],
+      [[['Jo Fake', '"1 Madeup Way'], ['Ana"', `"2 Pretend St${delimiter} Apt 3"`]]],
+      [[['"Jo Fake', '"The Barn" Road'], ['Ana Pretend', '"2 Pretend St'], ['Wren"', '3 Invented Way']]],
+      [[['"Jo Fake', '""'], ['"Annie" Pretend', '2 Pretend St'], ['"Wren Invented', 'Unit 5"']]],
+    ])('never leaves anyone out silently: %j', (people) => {
+      const text = people.map((person) => [...person, ...place].join(delimiter)).join('\n');
+      const { recipients, warnings } = importList(text);
+      if (recipients.length < people.length) expect(warnings).not.toEqual([]);
+    });
+
+    it('warns, naming the row, when a quoted cell could also be two rows', () => {
+      const text = [
+        ['Name', 'Address'],
+        ['"Jo Fake', '1 Madeup Way'],
+        ['Ana of Unit 5"', '2 Pretend St'],
+      ];
+      const { warnings } = importList(text.map((row) => row.join(delimiter)).join('\n'));
+      expect(warnings).toEqual([expect.stringMatching(/Row 2 .*quotation mark/)]);
+    });
+  });
+
   it('copes with empty columns, cells and rows', () => {
     const text =
       ',,,,,,\n,Name,,Address,City,State,Zip\n,,,,,,\n,The Example Family,,12 Sample Street,Testville,OR,00123\n,Wren Invented,,,,,\n\n,Barnaby Notreal,,618 Figment Road,Dreamfield,OH,00890,,\n,,,,,,\n';
@@ -136,6 +263,24 @@ describe('importing columns', () => {
     const text =
       'Who,Where,Place,Region,ZIP\nBarnaby Notreal,618 Figment Road,Dreamfield,OH,00890';
     expect(uses(text)).toEqual(['name', 'address', 'city', 'state', 'zip']);
+  });
+
+  it.each([
+    ['Name,St,City,State,Zip', 'Barnaby Notreal,618 Figment Road,Dreamfield,OH,00890'],
+    ['Name,City,State,Zip,St', 'Barnaby Notreal,Dreamfield,OH,00890,618 Figment Road'],
+    ['Name,St.,City,Province,Postal Code', 'Barnaby Notreal,618 Figment Road,Dreamfield,OH,00890'],
+    ['Name,Street,City,St,Zip', 'Barnaby Notreal,618 Figment Road,Dreamfield,OH,00890'],
+    ['Name,Address,City,County,St,Zip', 'Barnaby Notreal,618 Figment Road,Dreamfield,Figment,OH,00890'],
+    ['Name,Address,City,County,State,Zip', 'Barnaby Notreal,618 Figment Road,Dreamfield,Figment,OH,00890'],
+    ['Who,Where,City,St,Zip', 'Barnaby Notreal,618 Figment Road,Dreamfield,OH,00890'],
+  ])('tells street and state apart by the whole header row: %s', (headers, row) => {
+    expect(printed(`${headers}\n${row}`)).toEqual([barnaby]);
+  });
+
+  it('reads a lone St as the street if that is what it holds', () => {
+    expect(printed('Name,St,City,Zip\nBarnaby Notreal,618 Figment Road,Dreamfield,00890')).toEqual([
+      ['Barnaby Notreal', '618 Figment Road', 'Dreamfield 00890'],
+    ]);
   });
 
   it('splits city, state and zip that share a column', () => {

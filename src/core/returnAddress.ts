@@ -1,4 +1,4 @@
-import { cleanText } from '../import/cleanText';
+import { cleanText } from './cleanText';
 import type { Box, FontMetrics, LayoutInput, LayoutPage, LayoutResult, PositionedText } from './layout';
 import { drawnWidth, placeLine, unsupportedCharacters } from './missingCharacters';
 import type { LayoutWarning } from './warnings';
@@ -21,7 +21,10 @@ export function returnAddressLines(typed = ''): string[] {
     .filter(Boolean);
 }
 
-/** Adds the return address to every envelope, after the recipient's own lines, and its warnings. */
+/**
+ * Adds the return address to every envelope, after the recipient's own lines, and its warnings. A
+ * label sheet filled with it already has it, so only gets the warning about missing characters.
+ */
 export function withReturnAddress(result: LayoutResult, input: LayoutInput): LayoutResult {
   const { format, style, font, returnAddress, labelContent } = input;
   const lines = returnAddressLines(returnAddress);

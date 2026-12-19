@@ -1,4 +1,4 @@
-import { cityStateZip, wholeAddress, zipOnly } from '../import/patterns';
+import { cityStateZip, wholeAddress, zipOnly } from './addressPatterns';
 import { addressLines, type Recipient } from './recipient';
 
 /** `rest` means there is only one line, and `everything` that there is nothing to print. */

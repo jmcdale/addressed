@@ -1,16 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
+import { openSampleList, openWithStored } from './helpers';
 
 const list = (page: Page) => page.getByRole('region', { name: 'Mailing list' });
 const rows = (page: Page) => list(page).getByRole('listitem');
 const preview = (page: Page) => page.getByRole('region', { name: 'Preview' });
 const print = (page: Page) => page.getByRole('region', { name: 'Print', exact: true });
-
-async function openSampleList(page: Page) {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Try it with sample addresses' }).click();
-}
 
 async function download(page: Page, name: string) {
   const downloading = page.waitForEvent('download');
@@ -59,6 +55,41 @@ test('fixes, skips and resumes with the keyboard, and remembers it all', async (
   await expect(list(page).getByText('6 of 8 to print')).toBeVisible();
   await expect(barnaby).not.toBeChecked();
 });
+
+for (const [how, options] of [
+  ['mouse', { viewport: { width: 1440, height: 900 } }],
+  ['touch', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }],
+] as const) {
+  test.describe(`by ${how}`, () => {
+    test.use(options);
+
+    test('starts from any row in one go, without selecting it first', async ({ page }) => {
+      await openSampleList(page);
+      const press = (name: string) => {
+        const button = list(page).getByRole('button', { name });
+        return how === 'mouse' ? button.click() : button.tap();
+      };
+      await expect(rows(page)).toHaveCount(8);
+      for (const row of await rows(page).all()) {
+        const action = row.getByRole('button', { name: /^Start from here/ });
+        await expect(action).toHaveCSS('opacity', '1');
+        const { width, height } = (await action.boundingBox())!;
+        expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
+      }
+      await press('Start from here: Dr. Juniper Madeup');
+      await expect(print(page)).toContainText('Starting from Dr. Juniper Madeup, 3 of 8');
+      await press('Start from here: Zoë Fictícia');
+      await expect(print(page)).toContainText('Starting from Zoë Fictícia, 4 of 8');
+
+      // The rest of a row only selects it.
+      const other = list(page).getByRole('button', { name: /^Barnaby Notreal/ });
+      await (how === 'mouse' ? other.click() : other.tap());
+      await expect(print(page)).toContainText('Starting from Zoë Fictícia, 4 of 8');
+      await press('Go back to everyone');
+      await expect(list(page).getByText('8 of 8 to print')).toBeVisible();
+    });
+  });
+}
 
 test('searches without changing the PDF, and reveals a row the search hides', async ({ page }) => {
   await openSampleList(page);
@@ -113,11 +144,8 @@ test('exports inline fixes, and importing them clears the start point and skips'
 });
 
 test('edits ready-made lines', async ({ page }) => {
-  await page.addInitScript(() => {
-    const mailingList = [{ id: 'one', lines: ['Wren Invented', '9 Hypothetical Hill'] }];
-    localStorage.setItem('addressed', JSON.stringify({ version: 1, sections: { mailingList, startPoint: 'gone' } }));
-  });
-  await page.goto('./');
+  const mailingList = [{ id: 'one', lines: ['Wren Invented', '9 Hypothetical Hill'] }];
+  await openWithStored(page, { mailingList, startPoint: 'gone' });
   await expect(list(page).getByText('1 of 1 to print')).toBeVisible();
   await expect(print(page)).not.toContainText('Starting from');
   await list(page).getByRole('button', { name: 'Edit Wren Invented' }).click();

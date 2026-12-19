@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openWithStored } from './helpers';
 
 const longName = 'The Wonderfully Extended Household of Pretendsworth, Notreal and Make-Believe';
 const person = (id: string, name: string, changes = {}) => ({
@@ -15,8 +16,7 @@ async function openBusyWorkspace(page: Page, sections = {}) {
     loadingGuides: { a7: { arrowSide: 'other', arrowEdge: 'left' }, avery5160: { arrowSide: 'other', arrowEdge: 'left' } },
     ...sections,
   };
-  await page.addInitScript((record) => localStorage.setItem('addressed', record), JSON.stringify({ version: 1, sections: stored }));
-  await page.goto('./');
+  await openWithStored(page, stored);
   await expect(page.getByRole('button', { name: 'Download PDF' })).toBeVisible();
 }
 

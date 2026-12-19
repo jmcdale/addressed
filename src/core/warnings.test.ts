@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { fakeFont } from './fakeFont';
 import { a7, avery5160 } from './formats';
 import { layout, type FontMetrics, type LayoutInput } from './layout';
 import type { Recipient, SeparateFields } from './recipient';
 
-/** Every character is half as wide as the text is tall. Only has Latin letters and the like. */
+/** Only has Latin letters and the like. */
 const font: FontMetrics = {
-  widthOfText: (text, size) => text.length * size * 0.5,
-  ascent: (size) => size,
-  descent: (size) => size * 0.25,
+  ...fakeFont,
   supports: (character) => /^[\u0020-\u024f’]+$/.test(character),
 };
 
