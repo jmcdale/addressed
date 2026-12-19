@@ -19,6 +19,8 @@ export const plainText = () => ({
 /** One font file, used for measuring, previewing and embedding alike. */
 export interface AddressFont extends FontMetrics {
   bytes: Uint8Array;
+  /** The font's own name, such as "Poppins Regular", if it has one. */
+  fullName: string | undefined;
   /** SVG path data in points with y pointing up, starting from the left end of the baseline. */
   outline(text: string, size: number): string;
 }
@@ -71,6 +73,7 @@ export async function openFont(bytes: Uint8Array): Promise<AddressFont> {
 
   return {
     bytes,
+    fullName: font.fullName?.trim() || undefined,
     supports(character) {
       let result = supported.get(character);
       if (result === undefined) {

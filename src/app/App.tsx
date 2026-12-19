@@ -5,8 +5,8 @@ import { noNudge } from '../core/nudge';
 import type { Recipient } from '../core/recipient';
 import { returnAddressLines } from '../core/returnAddress';
 import { defaultStyles, type StyleKind } from '../core/style';
-import { bundledFonts } from '../fonts/bundledFonts';
 import { useAddressFont } from '../fonts/useAddressFont';
+import { useChosenFont } from '../fonts/useChosenFont';
 import { FormatPanel } from '../format/FormatPanel';
 import { chosenFormat, rememberedFormat } from '../format/rememberedFormat';
 import { rememberedLabelSheet } from '../format/rememberedLabelSheet';
@@ -53,7 +53,10 @@ export function App() {
   const format = useMemo(() => chosenFormat(formatChoice), [formatChoice]);
   const styleKind: StyleKind = format?.kind ?? 'envelope';
   const [style, setStyle] = useRemembered(rememberedStyles[styleKind]);
-  const chosenFont = bundledFonts.find(({ id }) => id === style.font) ?? bundledFonts[0]!;
+  const { chosen: chosenFont, missing: fontMissing } = useChosenFont(
+    style.font,
+    defaultStyles[styleKind].font,
+  );
   const { font, status: fontStatus, tryAgain } = useAddressFont(chosenFont);
 
   const layoutInput = useMemo<LayoutInput | undefined>(
@@ -127,7 +130,23 @@ export function App() {
         <h1>Addressed</h1>
       </header>
       <main ref={main} tabIndex={-1} className={styles.main}>
-        {fontStatus === 'failed' && (
+        {fontMissing && chosenFont && mailingList.length > 0 && (
+          <p role="alert" className={styles.alert}>
+            The font you chose is no longer on this device, so {chosenFont.name} is used instead.
+            Choose or load another font under Style, or{' '}
+            <Button
+              variant="link"
+              onClick={() => {
+                setStyle({ ...style, font: chosenFont.id });
+                main.current?.focus();
+              }}
+            >
+              keep {chosenFont.name}
+            </Button>
+            .
+          </p>
+        )}
+        {fontStatus === 'failed' && chosenFont && (
           <p role="alert" className={styles.alert}>
             {chosenFont.name} couldn’t be loaded. Check your connection, then{' '}
             <Button variant="link" onClick={tryAgain}>
@@ -224,7 +243,12 @@ export function App() {
                     <ReturnAddressWarnings warnings={warnings} />
                   </ReturnAddressPanel>
                 )}
-                <StylePanel kind={styleKind} style={style} onChange={setStyle} />
+                <StylePanel
+                  kind={styleKind}
+                  style={style}
+                  fontId={chosenFont?.id}
+                  onChange={setStyle}
+                />
                 <AdvancedPanel
                   formatId={formatChoice.formatId}
                   nudge={nudge}
@@ -277,9 +301,17 @@ export function App() {
           {mailingList.length > 0 && <p>Your addresses never leave your device.</p>}
           <ClearMyData />
         </div>
-        <p>
-          Addresses set in {chosenFont.name} (<a href={chosenFont.licenseUrl}>font license</a>)
-        </p>
+        {chosenFont && (
+          <p>
+            Addresses set in {chosenFont.name}
+            {'licenseUrl' in chosenFont && (
+              <>
+                {' '}
+                (<a href={chosenFont.licenseUrl}>font license</a>)
+              </>
+            )}
+          </p>
+        )}
       </footer>
     </div>
   );

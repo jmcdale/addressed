@@ -1,0 +1,57 @@
+.field {
+  display: grid;
+  min-width: 0;
+}
+
+.field label {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 2.25rem 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  appearance: none;
+  background: var(--card)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%235f5748' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 5 4.5-5'/%3E%3C/svg%3E")
+    no-repeat right 0.875rem center / 0.75rem;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  margin-top: var(--space-1);
+}
+
+.actions button,
+.hint,
+.error,
+.news,
+.notSaved {
+  font-size: var(--text-small);
+}
+
+.hint,
+.news {
+  color: var(--text-muted);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.error,
+.news:not(:empty),
+.notSaved {
+  overflow-wrap: anywhere;
+  margin-top: var(--space-2);
+}

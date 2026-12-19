@@ -1,5 +1,4 @@
 import { defaultStyles, MIN_SIZE, type Style, type StyleKind } from '../core/style';
-import { bundledFonts } from '../fonts/bundledFonts';
 import { isObject, type Section } from '../storage/remembered';
 
 /** In points. Larger text than this would always be shrunk to fit a label. */
@@ -21,7 +20,8 @@ function readStyle(stored: unknown, fallback: Style, maxSize: number): Style | u
   if (!isObject(stored)) return undefined;
   const { font, size, align, color } = stored;
   return {
-    font: bundledFonts.find(({ id }) => id === font)?.id ?? fallback.font,
+    // Kept even if there is no such font, so that the app can say that it's missing.
+    font: typeof font === 'string' ? font : fallback.font,
     size:
       typeof size === 'number' && size >= MIN_SIZE && size <= maxSize ? size : fallback.size,
     align: align === 'left' || align === 'center' ? align : fallback.align,

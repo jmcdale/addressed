@@ -1,7 +1,7 @@
-import { useId, type CSSProperties } from 'react';
+import { useId, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { Button } from '../app/Button';
 import { defaultStyles, MIN_SIZE, type Style, type StyleKind } from '../core/style';
-import { bundledFonts } from '../fonts/bundledFonts';
+import { FontField } from '../fonts/FontField';
 import { maxSizes } from './rememberedStyle';
 import styles from './StylePanel.module.css';
 
@@ -13,17 +13,22 @@ const inks = [
   { name: 'Brown', color: '#5b3a1e' },
 ];
 
-const fontKinds = ['Sans serif', 'Serif', 'Script'] as const;
-
 interface StylePanelProps {
   kind: StyleKind;
   style: Style;
+  /** The font in use, which is not the style's own while that is missing from this device. */
+  fontId: string | undefined;
   onChange: (style: Style) => void;
 }
 
-export function StylePanel({ kind, style, onChange }: StylePanelProps) {
+export function StylePanel({ kind, style, fontId, onChange }: StylePanelProps) {
   const id = useId();
   const change = (changes: Partial<Style>) => onChange({ ...style, ...changes });
+  // A font takes a moment to load, and the rest of the style may change in the meantime.
+  const latest = useRef({ style, onChange });
+  useLayoutEffect(() => {
+    latest.current = { style, onChange };
+  });
   const isCustomInk = !inks.some(({ color }) => color === style.color);
 
   return (
@@ -35,27 +40,14 @@ export function StylePanel({ kind, style, onChange }: StylePanelProps) {
         </Button>
       </header>
 
-      <div className={styles.field}>
-        <label htmlFor={`${id}-font`}>Font</label>
-        <select
-          id={`${id}-font`}
-          className={styles.select}
-          value={style.font}
-          onChange={(event) => change({ font: event.target.value })}
-        >
-          {fontKinds.map((fontKind) => (
-            <optgroup key={fontKind} label={fontKind}>
-              {bundledFonts
-                .filter((font) => font.kind === fontKind)
-                .map((font) => (
-                  <option key={font.id} value={font.id}>
-                    {font.name}
-                  </option>
-                ))}
-            </optgroup>
-          ))}
-        </select>
-      </div>
+      <FontField
+        fontId={fontId}
+        defaultFontId={defaultStyles[kind].font}
+        onChange={(font) => {
+          const { style, onChange } = latest.current;
+          onChange({ ...style, font });
+        }}
+      />
 
       <div className={styles.field}>
         <div className={styles.labelAndValue}>
