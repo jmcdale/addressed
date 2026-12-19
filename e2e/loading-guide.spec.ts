@@ -40,7 +40,7 @@ test('learns from a test print which way to load envelopes, by keyboard, and rem
   await expect(dialog(page).getByRole('listitem')).toHaveText([
     /blank envelope in the tray/,
     /draw an arrow pointing the way it feeds in/,
-    /Actual size \/ 100% on A7 envelope.*Download a one-page test print/,
+    /Actual size \/ 100% and A7 envelope.*Download a one-page test print/,
   ]);
   const downloading = page.waitForEvent('download');
   await press(page, 'Download a one-page test print');
@@ -61,7 +61,7 @@ test('learns from a test print which way to load envelopes, by keyboard, and rem
   await expect(redo(page)).toBeFocused();
   const shown = async () => {
     await expect(guide(page)).toContainText('Address side down, left edge in first');
-    await expect(guide(page)).toContainText('Same printer, tray and settings');
+    await expect(guide(page)).toContainText('New printer, tray or settings?');
     await expect(guide(page).getByRole('img')).toHaveAccessibleName(
       /Address side down, left edge in first\. Flap facing up, with its fold on your left/,
     );

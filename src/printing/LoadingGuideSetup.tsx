@@ -97,7 +97,8 @@ export function LoadingGuideSetup({ format, testPrint, onFinish, onClose }: Load
                   On the side facing up, <strong>draw an arrow pointing the way it feeds in</strong>.
                 </li>
                 <li>
-                  Print the test on that {paper}, at Actual size / 100% on {describePaper(format)}.
+                  Print the test on that {paper}. In your print dialog, choose Actual size / 100% and{' '}
+                  {describePaper(format)}.
                   {testPrint}
                 </li>
               </ol>
@@ -150,7 +151,7 @@ export function LoadingGuideSetup({ format, testPrint, onFinish, onClose }: Load
             {title(3, 'Which edge does your arrow point to?')}
             <p id={`${id}-how`}>
               {arrowSide === 'printed'
-                ? `Read the name printed along the edge that the arrow points to.`
+                ? 'Read the name printed along the edge that the arrow points to.'
                 : `Put a finger on the edge that the arrow points to. Turn the ${paper} over, and read the name printed along the edge you’re touching.`}
             </p>
             <div

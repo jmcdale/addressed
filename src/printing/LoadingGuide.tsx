@@ -43,7 +43,7 @@ export function LoadingGuide({ format, testPrint }: LoadingGuideProps) {
             </div>
           </div>
           <p className={`${styles.small} ${styles.holds}`}>
-            Same printer, tray and settings
+            New printer, tray or settings?
             <Button
               ref={opener}
               variant="link"

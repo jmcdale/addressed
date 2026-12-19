@@ -39,7 +39,10 @@ export function LoadingPicture(props: { format: Format; instruction: LoadingInst
   }[topAt];
 
   return (
-    <Tray label={`Seen from above, with the printer ahead. ${sentence}. ${detail}`}>
+    <Tray
+      label={`Seen from above, with the printer ahead. ${sentence}. ${detail}`}
+      height={48 + seen.height}
+    >
       <path className={styles.way} d="M56 41 V28 M50 33 L56 26.5 L62 33" />
       <g transform={`translate(56 ${46 + seen.height / 2})`}>
         <g transform={`rotate(${turn})`} className={printedSide === 'down' ? styles.back : undefined}>
@@ -60,7 +63,10 @@ export function LoadingPicture(props: { format: Format; instruction: LoadingInst
 export function DrawArrowPicture({ format }: { format: Format }) {
   const { width, height } = fit(format, { width: 104, height: 80 });
   return (
-    <Tray label="Seen from above: a blank side facing up in the tray, with an arrow drawn on it that points into the printer.">
+    <Tray
+      label="Seen from above: a blank side facing up in the tray, with an arrow drawn on it that points into the printer."
+      height={28 + height}
+    >
       <g transform={`translate(56 ${26 + height / 2})`}>
         <Paper width={width} height={height} />
         <PenArrow length={Math.min(44, height * 0.66)} />
@@ -69,9 +75,9 @@ export function DrawArrowPicture({ format }: { format: Format }) {
   );
 }
 
-function Tray({ label, children }: { label: string; children: ReactNode }) {
+function Tray({ label, height, children }: { label: string; height: number; children: ReactNode }) {
   return (
-    <svg className={styles.picture} viewBox="0 0 112 120" role="img" aria-label={label}>
+    <svg className={styles.picture} viewBox={`0 0 112 ${height}`} role="img" aria-label={label}>
       <rect className={styles.printer} x="2" y="1" width="108" height="20" rx="4" />
       <text className={styles.printerName} x="56" y="15">
         Printer
