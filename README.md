@@ -10,6 +10,12 @@ Beautifully addressed envelopes and labels, in minutes. Bring your mailing list,
 - **Get it right the first time:** it warns about missing details, likely duplicates and text that won't fit. One test print shows which way to load your printer.
 - **Pick up where you left off:** after a paper jam, start again from any name. Your list and settings are still there next year.
 
+## A note from the author
+
+This project started years ago as a small script I wrote by hand to generate an envelope PDF from our own list of addresses. Most things were hardcoded, but it worked great for us. I always thought it could be useful to other people, but I never took the time to turn it into something they could actually use.
+
+In 2026, I decided to just throw AI at it and see what came out. So while the idea began as a homegrown solution just for me, this version was written by AI, and I'm sharing it with anyone who wants it. Enjoy!
+
 ## Run it yourself
 
 You need Node 22 or later.
