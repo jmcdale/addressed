@@ -16,6 +16,8 @@ export function describeProblem(warning: LayoutWarning): string {
   switch (warning.type) {
     case 'missing-fields':
       return describeMissing(warning.missing);
+    case 'short-zip':
+      return `Zip code ${warning.zip} may have lost its leading zero`;
     case 'likely-duplicate':
       return `Same address as ${warning.other.name}${warning.other.above ? ', above the start point' : ''}`;
     case 'unsupported-characters':
@@ -32,6 +34,8 @@ export function describeFix(warning: LayoutWarning): string {
   switch (warning.type) {
     case 'missing-fields':
       return 'Choose Edit on the mailing list to add what’s missing.';
+    case 'short-zip':
+      return 'Spreadsheets drop the first zero of a number. Check the zip code, then fix it.';
     case 'likely-duplicate':
       return warning.other.above
         ? 'They may already be printed. If it’s one household, skip this one.'
@@ -43,6 +47,11 @@ export function describeFix(warning: LayoutWarning): string {
     case 'return-address-does-not-fit':
       return 'It may be cut off when printed. Shorten it, or choose a narrower font.';
   }
+}
+
+/** What the button says on a warning that the app can fix. */
+export function describeFixButton(warning: LayoutWarning): string {
+  return warning.type === 'short-zip' ? `Fix: ${warning.fixed}` : 'Fix';
 }
 
 function describeMissing(missing: Missing[]): string {

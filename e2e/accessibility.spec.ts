@@ -59,6 +59,10 @@ const states: Record<string, State> = {
       await page.getByText('Advanced').click();
     },
   },
+  'zip codes to fix': {
+    stored: { mailingList: [person('6', 'Ana Pretend', { zip: '0123' }), person('7', 'Bo Madeup', { zip: '0456' })], previewRecipient: '6' },
+    open: (page) => press(page, /to check$/),
+  },
   'editing a recipient': { stored: { mailingList }, open: (page) => press(page, 'Edit The Example Family') },
   'a skipped recipient': { stored: { mailingList, previewRecipient: '2' } },
   'nobody to print': { stored: { mailingList: [mailingList[1]] } },

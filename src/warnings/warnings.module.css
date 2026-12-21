@@ -69,7 +69,7 @@
   list-style: none;
 }
 
-.groups li button {
+.reveal {
   display: block;
   width: 100%;
   padding: var(--space-2);
@@ -80,12 +80,20 @@
   overflow-wrap: anywhere;
 }
 
-.groups li button:hover {
+.reveal:hover {
   background: var(--ink-wash);
 }
 
-.groups li button:focus-visible {
+.reveal:focus-visible {
   outline-offset: -3px;
+}
+
+/* Below the warning it fixes, lined up with its text. */
+.groups .fixOne {
+  min-height: 2.25rem;
+  margin: 0 var(--space-2) var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font-size: inherit;
 }
 
 .name {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fakeFont } from './fakeFont';
 import { a7, avery5160 } from './formats';
 import { layout, type FontMetrics, type LayoutInput } from './layout';
+import { fixWarnings } from './warnings';
 import type { Recipient, SeparateFields } from './recipient';
 
 /** Only has Latin letters and the like. */
@@ -229,5 +230,72 @@ describe('who warnings are about', () => {
 
   it('never changes who is printed', () => {
     expect(run(list).pages.map(({ recipientIds }) => recipientIds)).toEqual([['a'], ['c']]);
+  });
+});
+
+describe('zip codes that lost their leading zero', () => {
+  it.each([
+    ['0123', '00123'],
+    ['0123-4567', '00123-4567'],
+  ])('warns about %s in a row with a US state, and offers %s', (zip, fixed) => {
+    expect(warn([recipient('a', { zip })])).toEqual([
+      { type: 'short-zip', recipientId: 'a', name: 'Household a', zip, fixed },
+    ]);
+  });
+
+  it.each([
+    [{ state: 'NSW', zip: '2000' }],
+    [{ state: '', zip: '2000' }],
+    [{ state: 'or', zip: '0123' }],
+    [{ state: 'OR', zip: '00123' }],
+    [{ state: 'OR', zip: '123' }],
+  ])('leaves alone postal codes that may have four digits, and full zips: %j', (changes) => {
+    expect(warn([recipient('a', changes)]).map(({ type }) => type)).not.toContain('short-zip');
+  });
+
+  it.each([
+    [['Ana Pretend', '12 Sample St', 'Testville, OR 0123'], 2, 'Testville, OR 00123'],
+    [['Ana Pretend', '12 Sample St', 'Testville OR 0123-4567'], 2, 'Testville OR 00123-4567'],
+    [['Ana Pretend', '12 Sample St', 'Testville, OR', '0123'], 3, '00123'],
+    [['Ana Pretend', '12 Sample St, Testville, OR 0123'], 1, '12 Sample St, Testville, OR 00123'],
+    [['Ana Pretend, 12 Sample St, Testville, OR 0123'], 0, 'Ana Pretend, 12 Sample St, Testville, OR 00123'],
+    [['Ana Pretend', '12 Sample St', 'Testville, PR 0123', 'USA'], 2, 'Testville, PR 00123'],
+  ])('warns about ready-made lines %j', (printed, line, fixedLine) => {
+    const warning = warn([lines('a', ...printed)]).find(({ type }) => type === 'short-zip');
+    expect(warning).toMatchObject({ recipientId: 'a' });
+    const fixed = fixWarnings([lines('a', ...printed)], [warning!]);
+    expect(fixed).toEqual([lines('a', ...printed.with(line, fixedLine))]);
+    expect(warn(fixed)).toEqual([]);
+  });
+
+  it.each([
+    [['Ana Pretend', '1234 Sample St', 'Testville, OR 01234']],
+    [['Ana Pretend', '12 Sample St', 'Apt 1234', 'Testville, OR 01234']],
+    [['Ana Pretend', '12 Sample St', 'Suite 1234', 'Testville, OR']],
+    [['Ana Pretend', '12 Sample St', 'Unit AK 1234', 'Testville, OR 01234']],
+    [['Ana Pretend', 'Testville OR 1234 Sample St']],
+    [['Ana Pretend', '12 Sample Street', 'Pretendville NSW 2000', 'Australia']],
+    [['Testville, OR 0123', '12 Sample St']],
+  ])('has no false alarms about ready-made lines: %j', (printed) => {
+    expect(warn([lines('a', ...printed)]).map(({ type }) => type)).not.toContain('short-zip');
+  });
+
+  it('fixes every warning asked for in one go, keeps the rest of each recipient, and leaves others alone', () => {
+    const mailingList = [
+      recipient('a', { zip: ' 0123-4567 ' }),
+      recipient('b'),
+      lines('c', 'Ana Pretend', '12 Sample St', 'Testville, OR', ' 0123 ', ''),
+      recipient('d', { zip: '' }),
+    ];
+    const warnings = warn(mailingList);
+    const fixed = fixWarnings(mailingList, warnings);
+    expect(fixed).toEqual([
+      recipient('a', { zip: '00123-4567' }),
+      recipient('b'),
+      lines('c', 'Ana Pretend', '12 Sample St', 'Testville, OR', ' 00123 ', ''),
+      recipient('d', { zip: '' }),
+    ]);
+    expect(fixed[1]).toBe(mailingList[1]);
+    expect(warn(fixed).map(({ type }) => type)).toEqual(['missing-fields']);
   });
 });

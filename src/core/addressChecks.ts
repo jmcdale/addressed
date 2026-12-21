@@ -1,4 +1,4 @@
-import { cityStateZip, wholeAddress, zipOnly } from './addressPatterns';
+import { cityStateZip, usStates, wholeAddress, zipOnly } from './addressPatterns';
 import { addressLines, type Recipient } from './recipient';
 
 /** `rest` means there is only one line, and `everything` that there is nothing to print. */
@@ -6,12 +6,6 @@ export type MissingField = 'name' | 'address' | 'city' | 'state' | 'zip' | 'rest
 
 const required = ['name', 'address', 'city', 'state', 'zip'] as const;
 
-const states = new Set(
-  (
-    'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ ' +
-    'NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY AS GU MP PR VI AA AE AP'
-  ).split(' '),
-);
 const country = /^(?:usa?|u\.s\.(?:a\.)?|united states(?: of america)?)$/i;
 const houseNumber = /^\d+\S*\s/;
 
@@ -48,7 +42,7 @@ function findCityLine(lines: string[]): { index: number; hasZip: boolean } | und
     const line = lines[index]!;
     if (cityStateZip.test(line)) return { index, hasZip: true };
     const [, state = ''] = /^[^,\d]+?,?\s+([A-Z]{2})$/.exec(line) ?? [];
-    if (states.has(state)) return { index, hasZip: false };
+    if (usStates.has(state)) return { index, hasZip: false };
   }
   return undefined;
 }
