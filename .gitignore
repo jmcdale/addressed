@@ -9,3 +9,6 @@ playwright-report/
 # Real mailing lists and generated PDFs must never be committed
 private/
 *.pdf
+
+# Local Claude Code state
+.claude/
