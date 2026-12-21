@@ -1,17 +1,12 @@
-import { cityStateZip, wholeAddress, zipOnly } from './addressPatterns';
+import { cityStateZip, usStates, wholeAddress, zipOnly } from './addressPatterns';
 import { addressLines, type Recipient } from './recipient';
+import { findShortZip } from './shortZip';
 
 /** `rest` means there is only one line, and `everything` that there is nothing to print. */
 export type MissingField = 'name' | 'address' | 'city' | 'state' | 'zip' | 'rest' | 'everything';
 
 const required = ['name', 'address', 'city', 'state', 'zip'] as const;
 
-const states = new Set(
-  (
-    'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ ' +
-    'NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY AS GU MP PR VI AA AE AP'
-  ).split(' '),
-);
 const country = /^(?:usa?|u\.s\.(?:a\.)?|united states(?: of america)?)$/i;
 const houseNumber = /^\d+\S*\s/;
 
@@ -28,7 +23,8 @@ export function findMissing(recipient: Recipient): MissingField[] {
  * notices what is plain from a line with a city and state, or from there being just one line.
  */
 function missingFromLines(lines: string[]): MissingField[] {
-  if (lines.length === 1) return wholeAddress.test(lines[0]!) ? [] : ['rest'];
+  // A zip that lost its zero has its own warning, which says what to do.
+  if (lines.length === 1) return wholeAddress.test(lines[0]!) || findShortZip({ lines }) ? [] : ['rest'];
   const city = findCityLine(lines);
   if (city === undefined) return [];
 
@@ -48,7 +44,7 @@ function findCityLine(lines: string[]): { index: number; hasZip: boolean } | und
     const line = lines[index]!;
     if (cityStateZip.test(line)) return { index, hasZip: true };
     const [, state = ''] = /^[^,\d]+?,?\s+([A-Z]{2})$/.exec(line) ?? [];
-    if (states.has(state)) return { index, hasZip: false };
+    if (usStates.has(state)) return { index, hasZip: false };
   }
   return undefined;
 }

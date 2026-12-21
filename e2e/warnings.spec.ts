@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { openWithStored } from './helpers';
 
@@ -107,4 +108,53 @@ test('keeps the pager clear of the footer when one recipient has every warning',
   const pager = (await preview(page).getByRole('button', { name: 'Next' }).boundingBox())!;
   const footer = (await page.getByRole('contentinfo').boundingBox())!;
   expect(pager.y + pager.height).toBeLessThanOrEqual(footer.y);
+});
+
+test('adds back the leading zero that a spreadsheet took off a zip code', async ({ page }) => {
+  await openWithStored(page, {
+    mailingList: [
+      person('a', 'Ana Pretend', { zip: '0123' }),
+      { id: 'b', lines: ['Bo Madeup', '12 Sample St', 'Testville, OR 0456-7890'] },
+      person('c', 'Cy Invented', { zip: '0789' }),
+      person('d', 'Dee Fictional', { city: 'Pretendville', state: 'NSW', zip: '2000' }),
+    ],
+    previewRecipient: 'c',
+  });
+  await expect(preview(page)).toContainText('Zip code 0789 may have lost its leading zero');
+  await preview(page).getByRole('button', { name: 'Fix: 00789 for Cy Invented' }).press('Enter');
+  await expect(preview(page)).not.toContainText('Zip code');
+  await expect(preview(page)).toBeFocused();
+
+  await count(page, '2 warnings to check').press('Enter');
+  await expect(print(page)).not.toContainText('Dee Fictional');
+  await print(page).getByRole('button', { name: 'Fix: 00123 for Ana Pretend' }).press('Enter');
+  await expect(count(page, '1 warning to check')).toBeFocused();
+  await expect(print(page).getByRole('button', { name: /^Fix all/ })).toHaveCount(0);
+  await print(page).getByRole('button', { name: 'Fix: 00456-7890 for Bo Madeup' }).press('Enter');
+  await expect(print(page)).not.toContainText('to check');
+
+  await page.reload();
+  await expect(list(page)).toContainText('Testville, OR 00123');
+  await expect(list(page)).toContainText('Testville, OR 00456-7890');
+  const downloading = page.waitForEvent('download');
+  await list(page).getByRole('button', { name: 'Export CSV' }).click();
+  const csv = await readFile(await (await downloading).path(), 'utf8');
+  expect(csv).toContain('"=""00123"""');
+  expect(csv).toContain('"=""00789"""');
+});
+
+test('fixes every zip code at once, also on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openWithStored(page, {
+    mailingList: Array.from({ length: 7 }, (_, index) =>
+      person(`p${index}`, `Household ${index}`, { address: `${index} Sample Street`, zip: '0123' }),
+    ),
+  });
+  await count(page, '7 warnings to check').click();
+  const fixAll = print(page).getByRole('button', { name: 'Fix all 7' });
+  await expect(fixAll).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await fixAll.click();
+  await expect(print(page)).not.toContainText('to check');
+  await expect(list(page)).not.toContainText(/OR 0123\b/);
 });

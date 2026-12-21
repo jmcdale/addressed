@@ -2,11 +2,13 @@ import type { LayoutInput, LayoutResult } from './layout';
 import { findMissing, streetAddressKey, type MissingField } from './addressChecks';
 import { unsupportedCharacters } from './missingCharacters';
 import { addressLines, recipientName, type Recipient } from './recipient';
+import { findShortZip, withZipFixed, type ShortZip } from './shortZip';
 
 /** A problem with a recipient, who is still printed. `name` is their first line. */
 export type RecipientWarning = { recipientId: string; name: string } & (
   | { type: 'does-not-fit' }
   | { type: 'missing-fields'; missing: MissingField[] }
+  | ({ type: 'short-zip' } & ShortZip)
   | { type: 'likely-duplicate'; other: OtherRecipient }
   | { type: 'unsupported-characters'; characters: string[] }
 );
@@ -42,10 +44,12 @@ export function withRecipientWarnings(
     const lines = addressLines(recipient);
     const about = { recipientId: recipient.id, name: lines[0] ?? '' };
     const missing = findMissing(recipient);
+    const shortZip = findShortZip(recipient);
     const other = others.get(recipient.id);
     const characters = unsupportedCharacters(lines, font);
     return [
       ...(missing.length > 0 ? [{ ...about, type: 'missing-fields' as const, missing }] : []),
+      ...(shortZip ? [{ ...about, type: 'short-zip' as const, ...shortZip }] : []),
       ...(other ? [{ ...about, type: 'likely-duplicate' as const, other }] : []),
       ...(characters.length > 0
         ? [{ ...about, type: 'unsupported-characters' as const, characters }]
@@ -53,6 +57,29 @@ export function withRecipientWarnings(
     ];
   });
   return { ...result, warnings: [...warnings, ...result.warnings] };
+}
+
+/** How to fix each kind of warning that can be fixed in one go. */
+const fixes: Partial<Record<LayoutWarning['type'], (recipient: Recipient) => Recipient>> = {
+  'short-zip': withZipFixed,
+};
+
+/** Whether the app can fix this warning itself, when asked. */
+export function canFix(warning: LayoutWarning): warning is RecipientWarning {
+  return warning.recipientId !== undefined && warning.type in fixes;
+}
+
+/** The mailing list with these warnings fixed. Everyone else stays the same object. */
+export function fixWarnings(mailingList: Recipient[], warnings: LayoutWarning[]): Recipient[] {
+  const toFix = new Map<string, ((recipient: Recipient) => Recipient)[]>();
+  for (const warning of warnings) {
+    const fix = fixes[warning.type];
+    if (!fix || warning.recipientId === undefined) continue;
+    toFix.set(warning.recipientId, [...(toFix.get(warning.recipientId) ?? []), fix]);
+  }
+  return mailingList.map((recipient) =>
+    (toFix.get(recipient.id) ?? []).reduce((fixed, fix) => fix(fixed), recipient),
+  );
 }
 
 /**

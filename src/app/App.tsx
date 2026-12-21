@@ -4,6 +4,7 @@ import { layout, type LayoutInput, type LayoutWarning } from '../core/layout';
 import { noNudge } from '../core/nudge';
 import type { Recipient } from '../core/recipient';
 import { returnAddressLines } from '../core/returnAddress';
+import { fixWarnings } from '../core/warnings';
 import { defaultStyles, type StyleKind } from '../core/style';
 import { useAddressFont } from '../fonts/useAddressFont';
 import { useChosenFont } from '../fonts/useChosenFont';
@@ -124,6 +125,11 @@ export function App() {
   }
   const list = useRef<MailingListHandle>(null);
   const main = useRef<HTMLElement>(null);
+  function fixAndMoveFocus(fixed: LayoutWarning[]) {
+    setMailingList(fixWarnings(mailingList, fixed));
+    // The button that was pressed goes with the last warning, and with the list of them.
+    if (fixed.length === warnings.length) main.current?.focus();
+  }
   function replaceMailingList(recipients: Recipient[]) {
     setMailingList(recipients);
     setStartId(undefined);
@@ -230,6 +236,7 @@ export function App() {
                   selectedId={selectedId}
                   startLabel={labelSheet.startLabel}
                   onStartLabelChange={changeStartLabel}
+                  onFix={fixAndMoveFocus}
                 />
               ) : (
                 // Nothing while the first font loads.
@@ -288,6 +295,7 @@ export function App() {
                       warnings={warnings}
                       onReveal={(id) => list.current?.reveal(id)}
                       onGoToReturnAddress={goToReturnAddress}
+                      onFix={fixAndMoveFocus}
                     />
                   }
                   // A sheet of the return address has nobody from the list on it.

@@ -1,11 +1,13 @@
-import type { CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import { Button } from '../app/Button';
-import type { LayoutResult } from '../core/layout';
+import type { LayoutResult, LayoutWarning } from '../core/layout';
 import { describeNudge, type Nudge } from '../core/nudge';
 import { displayName } from '../core/recipient';
 import type { AddressFont } from '../fonts/openFont';
 import { Envelope } from './Envelope';
+import { canFix } from '../core/warnings';
 import { describeFix, describeProblem } from '../warnings/describeWarning';
+import { FixButton } from '../warnings/FixButton';
 import { LabelSheet } from './LabelSheet';
 import { PagePreview } from './PagePreview';
 import styles from './PreviewPanel.module.css';
@@ -21,11 +23,14 @@ interface PreviewPanelProps {
   /** The first unused label on the first sheet, counting from 1. Only used for label sheets. */
   startLabel: number;
   onStartLabelChange: (startLabel: number) => void;
+  /** Has the app fix these warnings, which it `canFix`. */
+  onFix: (warnings: LayoutWarning[]) => void;
 }
 
 export function PreviewPanel(props: PreviewPanelProps) {
   const { layout, font, nudge, pageIndex, onPageChange } = props;
-  const { selectedId, startLabel, onStartLabelChange } = props;
+  const { selectedId, startLabel, onStartLabelChange, onFix } = props;
+  const panel = useRef<HTMLElement>(null);
   const shift = describeNudge(nudge);
   const count = layout.pages.length;
   const page = layout.pages[pageIndex];
@@ -38,11 +43,16 @@ export function PreviewPanel(props: PreviewPanelProps) {
       warning.recipientId === selectedId &&
       page.recipientIds.includes(warning.recipientId),
   );
+  function fix(fixed: LayoutWarning[]) {
+    onFix(fixed);
+    // The button that was pressed goes with its warning.
+    panel.current?.focus();
+  }
   const isFirst = pageIndex === 0;
   const isLast = pageIndex === count - 1;
 
   return (
-    <section className={styles.panel} aria-label="Preview">
+    <section ref={panel} tabIndex={-1} className={styles.panel} aria-label="Preview">
       {page.labels ? (
         <>
           <div className={styles.startLabel}>
@@ -89,8 +99,14 @@ export function PreviewPanel(props: PreviewPanelProps) {
         {warnings.map((warning) => (
           <p key={warning.type}>
             {describeProblem(warning)}.{' '}
-            {/* More would push the pager out of the window. The print panel lists every fix. */}
+            {/* More would push the pager out of the window. The print panel lists every fix, with its button. */}
             {warnings.length <= 2 && <span className={styles.fix}>{describeFix(warning)}</span>}
+            {warnings.length <= 2 && canFix(warning) && (
+              <>
+                {' '}
+                <FixButton warning={warning} className={styles.fixOne} onFix={fix} />
+              </>
+            )}
           </p>
         ))}
       </div>

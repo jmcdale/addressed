@@ -164,3 +164,16 @@
     min-height: 3.5rem;
   }
 }
+
+/* In the line of text it belongs to. */
+.warnings .fixOne {
+  min-height: 2.25rem;
+  margin-top: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  color: var(--text);
+}
+
+/* Only focused by the app, after the button that was pressed goes away. */
+.panel:focus {
+  outline: none;
+}
