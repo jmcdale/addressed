@@ -4,11 +4,19 @@ Beautifully addressed envelopes and labels, in minutes. Bring your mailing list,
 
 **Your addresses never leave your device.** There's no account, no server and no tracking, and it works offline after your first visit.
 
+![The Addressed workspace: a mailing list on the left, a large preview of an A7 envelope addressed in blue script, format and style settings on the right, and a Download PDF button below](docs/images/envelope.jpg)
+
 - **Bring any list:** paste from a spreadsheet, open a CSV file, or paste addresses as they are. Fix, search or skip anyone.
 - **Print on what you have:** A7, A6, A2 and #10 envelopes, your own size, or Avery 5160/8160 labels, including sheets that are partly used.
 - **Make it yours:** eight fonts or your own, with your choice of size, alignment and ink color, and an optional return address.
 - **Get it right the first time:** it warns about missing details, likely duplicates and text that won't fit. One test print shows which way to load your printer.
 - **Pick up where you left off:** after a paper jam, start again from any name. Your list and settings are still there next year.
+
+Labels work the same way. Click the first unused label, and printing starts there:
+
+![The same mailing list on a sheet of Avery 5160 labels, with the first row left blank because those labels are already used](docs/images/labels.jpg)
+
+The names and addresses in these pictures are invented. To see them for yourself, choose **Try it with sample addresses** when the app opens.
 
 ## A note from the author
 
