@@ -261,8 +261,9 @@ describe('zip codes that lost their leading zero', () => {
     [['Ana Pretend, 12 Sample St, Testville, OR 0123'], 0, 'Ana Pretend, 12 Sample St, Testville, OR 00123'],
     [['Ana Pretend', '12 Sample St', 'Testville, PR 0123', 'USA'], 2, 'Testville, PR 00123'],
   ])('warns about ready-made lines %j', (printed, line, fixedLine) => {
-    const warning = warn([lines('a', ...printed)]).find(({ type }) => type === 'short-zip');
-    expect(warning).toMatchObject({ recipientId: 'a' });
+    const [warning, ...others] = warn([lines('a', ...printed)]);
+    expect(warning).toMatchObject({ type: 'short-zip', recipientId: 'a' });
+    expect(others).toEqual([]);
     const fixed = fixWarnings([lines('a', ...printed)], [warning!]);
     expect(fixed).toEqual([lines('a', ...printed.with(line, fixedLine))]);
     expect(warn(fixed)).toEqual([]);

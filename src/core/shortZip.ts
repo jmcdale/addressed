@@ -1,5 +1,5 @@
 import { usStates } from './addressPatterns';
-import type { Recipient } from './recipient';
+import type { Address } from './recipient';
 
 /** A US zip code that a spreadsheet has shortened, and what it should be. */
 export interface ShortZip {
@@ -14,19 +14,20 @@ const cityAndState = /^(?:.*,\s*)?([^,\d]+?),?\s+([A-Z]{2})$/;
 const unit = /^(?:apt|apartment|unit|suite|ste|bldg|building|floor|fl|room|rm|box|p\.?\s?o\.? box|#)\b/i;
 
 /** A zip code that has lost its leading zero, if the recipient has a US state. */
-export function findShortZip(recipient: Recipient): ShortZip | undefined {
+export function findShortZip(recipient: Address): ShortZip | undefined {
   const zip = recipient.lines ? findInLines(recipient.lines)?.zip : findInFields(recipient);
   return zip === undefined ? undefined : { zip, fixed: `0${zip}` };
 }
 
 /** The recipient with the leading zero added back. Changes nothing else, and nobody without one. */
-export function withZipFixed(recipient: Recipient): Recipient {
+export function withZipFixed<T extends Address>(recipient: T): T {
   if (!recipient.lines) {
     const zip = findInFields(recipient);
     return zip === undefined ? recipient : { ...recipient, zip: `0${zip}` };
   }
   const found = findInLines(recipient.lines);
   if (!found) return recipient;
+  // That line ends in the short zip, as `findInLines` checked.
   const lines = recipient.lines.with(
     found.index,
     recipient.lines[found.index]!.replace(/(\d{4}(?:-\d{4})?)(\s*)$/, '0$1$2'),

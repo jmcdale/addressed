@@ -1,5 +1,6 @@
 import { cityStateZip, usStates, wholeAddress, zipOnly } from './addressPatterns';
 import { addressLines, type Recipient } from './recipient';
+import { findShortZip } from './shortZip';
 
 /** `rest` means there is only one line, and `everything` that there is nothing to print. */
 export type MissingField = 'name' | 'address' | 'city' | 'state' | 'zip' | 'rest' | 'everything';
@@ -22,7 +23,8 @@ export function findMissing(recipient: Recipient): MissingField[] {
  * notices what is plain from a line with a city and state, or from there being just one line.
  */
 function missingFromLines(lines: string[]): MissingField[] {
-  if (lines.length === 1) return wholeAddress.test(lines[0]!) ? [] : ['rest'];
+  // A zip that lost its zero has its own warning, which says what to do.
+  if (lines.length === 1) return wholeAddress.test(lines[0]!) || findShortZip({ lines }) ? [] : ['rest'];
   const city = findCityLine(lines);
   if (city === undefined) return [];
 
